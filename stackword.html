@@ -1,0 +1,2116 @@
+<title>Stackword</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/*
+  Kind: gaming.
+  Palette (coolors 606c38-283618-fefae0-dda15e-bc6c25): cornsilk ground, dark green ink and main button,
+  earth-yellow wooden letter tiles with copper edges, moss green for finished words. Dark theme is the same desk at night:
+  a warm walnut ground with cream ink, the same wooden tiles, moss and copper.
+  Type: Bricolage Grotesque for the wordmark, headings and tiles; DM Sans for interface text. Both cover Polish and Spanish letters.
+  Screens: Home (hero shelf drops in once) · Levels · Game (theme reveal, then tiles deal in) · Result (stars pop) · Settings · How to play.
+  Layout: one-screen phone app; home splits into two columns on wide screens; letter tiles float in one layer above the shelf.
+*/
+:root{
+  /* accent = badges and chips · accent-line = selection ring and focus · cta = main button · gold = stars */
+  --bg:#FEFAE0; --bg-glow:#FFFFF4; --panel:#FFFDF1; --ink:#283618; --ink-soft:#606C38;
+  --glass:rgba(96,108,56,.07); --glass-line:rgba(40,54,24,.22); --slot:rgba(96,108,56,.12);
+  --tile:#DDA15E; --tile-edge:#BC6C25; --tile-ink:#283618;
+  --accent:#DDA15E; --accent-ink:#283618; --accent-line:#BC6C25; --accent-text:#8F4F15;
+  --cta:#283618; --cta-ink:#FEFAE0; --cta-edge:#141C0B;
+  --win:#606C38; --win-ink:#FEFAE0; --win-edge:#3F4824;
+  --gold:#BC6C25; --hint:rgba(40,54,24,.35); --knob:#FFFDF1; --danger:#9A5418; --danger-ink:#FEFAE0;
+  --shadow:rgba(40,54,24,.16); --scrim:rgba(254,250,224,.62);
+  --font-display:"Bricolage Grotesque","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --font-ui:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-tile:22%; --r-card:18px; --r-pill:999px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B170F; --bg-glow:#2B2519; --panel:#463C28; --ink:#FEFAE0; --ink-soft:#CFC6A4;
+    --glass:rgba(254,250,224,.045); --glass-line:rgba(254,250,224,.28); --slot:rgba(254,250,224,.09);
+    --tile:#DDA15E; --tile-edge:#BC6C25; --tile-ink:#283618;
+    --accent:#DDA15E; --accent-ink:#283618; --accent-line:#BC6C25; --accent-text:#DDA15E;
+    --cta:#FEFAE0; --cta-ink:#283618; --cta-edge:#DDA15E;
+    --win:#606C38; --win-ink:#FEFAE0; --win-edge:#3F4824;
+    --gold:#DDA15E; --hint:rgba(254,250,224,.35); --knob:#FEFAE0; --danger:#9A5418; --danger-ink:#FEFAE0;
+    --shadow:rgba(0,0,0,.5); --scrim:rgba(27,23,15,.72);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B170F; --bg-glow:#2B2519; --panel:#463C28; --ink:#FEFAE0; --ink-soft:#CFC6A4;
+  --glass:rgba(254,250,224,.045); --glass-line:rgba(254,250,224,.28); --slot:rgba(254,250,224,.09);
+  --tile:#DDA15E; --tile-edge:#BC6C25; --tile-ink:#283618;
+  --accent:#DDA15E; --accent-ink:#283618; --accent-line:#BC6C25; --accent-text:#DDA15E;
+  --cta:#FEFAE0; --cta-ink:#283618; --cta-edge:#DDA15E;
+  --win:#606C38; --win-ink:#FEFAE0; --win-edge:#3F4824;
+  --gold:#DDA15E; --hint:rgba(254,250,224,.35); --knob:#FEFAE0; --danger:#9A5418; --danger-ink:#FEFAE0;
+  --shadow:rgba(0,0,0,.5); --scrim:rgba(27,23,15,.72);
+  color-scheme:dark;
+}
+
+html,body{height:100%}
+body{
+  background:radial-gradient(120% 65% at 50% -5%, var(--bg-glow), var(--bg) 72%) var(--bg);
+  color:var(--ink); font-family:var(--font-ui); overflow:hidden;
+  -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;
+}
+button{font:inherit; color:inherit; touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent-line); outline-offset:2px}
+svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none}
+
+.app{
+  position:relative; height:100%; max-width:560px; margin:0 auto; box-sizing:border-box;
+  display:flex; flex-direction:column;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:8px;
+}
+.app[data-view="home"]{max-width:1080px}
+.view{flex:1; min-height:0; display:flex; flex-direction:column}
+
+/* ---------- Shared controls ---------- */
+.btn{
+  appearance:none; border:0; cursor:pointer; min-height:52px; padding:0 22px; border-radius:var(--r-pill);
+  font-weight:700; font-size:16px; display:inline-flex; align-items:center; justify-content:center; gap:10px; text-align:center;
+  transition:transform .14s ease, box-shadow .14s ease, background-color .14s ease;
+}
+.btn.primary{background:var(--cta); color:var(--cta-ink); box-shadow:0 3px 0 var(--cta-edge), 0 8px 20px var(--shadow)}
+.btn.ghost{background:var(--panel); color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--glass-line)}
+.btn.danger{background:var(--danger); color:var(--danger-ink)}
+@media (hover:hover){ .btn:hover{transform:translateY(-1px)} .btn.primary:hover{box-shadow:0 4px 0 var(--cta-edge), 0 10px 24px var(--shadow)} }
+.btn:active{transform:translateY(2px)} .btn.primary:active{box-shadow:0 1px 0 var(--cta-edge), 0 4px 10px var(--shadow)}
+.icon-btn{
+  appearance:none; border:0; background:none; cursor:pointer; width:44px; height:44px; border-radius:14px;
+  display:grid; place-items:center; color:var(--ink); transition:background-color .14s, transform .14s;
+}
+@media (hover:hover){ .icon-btn:hover{background:var(--slot)} }
+.icon-btn:active{transform:scale(.94)}
+.bar{display:grid; grid-template-columns:44px 1fr 44px; align-items:center; height:48px; flex:none}
+.bar-title{display:flex; flex-direction:column; align-items:center; line-height:1.15; min-width:0}
+.bar-title b{font:800 19px/1.1 var(--font-display); letter-spacing:-.01em}
+.bar-title span{font-size:12.5px; color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.eyebrow{font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft)}
+.star{width:14px; height:14px; fill:var(--slot)}
+.star.on{fill:var(--gold)}
+
+/* ---------- Home ---------- */
+.home{overflow-y:auto; overflow-x:hidden; display:grid; align-content:start; align-content:safe center; gap:20px; padding-block:12px}
+.home-hero{display:flex; justify-content:center}
+/* Daily streak: the first thing on the home screen */
+.streak-bar{
+  grid-column:1 / -1; justify-self:center; width:100%; max-width:420px; box-sizing:border-box;
+  appearance:none; border:0; cursor:pointer; text-align:left; color:var(--ink);
+  display:grid; grid-template-columns:auto auto 1fr auto; grid-template-areas:"flame num text best" "week week week week";
+  align-items:center; gap:4px 12px; padding:12px 16px 10px; border-radius:var(--r-card);
+  background:var(--panel); box-shadow:inset 0 0 0 1.5px var(--glass-line), 0 6px 18px var(--shadow);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+@media (hover:hover){ .streak-bar:hover{transform:translateY(-2px)} }
+.streak-bar:active{transform:translateY(1px)}
+.sb-flame{grid-area:flame; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--slot); color:var(--ink-soft)}
+.sb-flame svg{width:24px; height:24px; fill:currentColor}
+.sb-num{grid-area:num; font:800 36px/1 var(--font-display); letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.sb-text{grid-area:text; display:flex; flex-direction:column; gap:2px; min-width:0}
+.sb-text b{font-size:15px}
+.sb-text small{font-size:12.5px; line-height:1.3; color:var(--ink-soft)}
+.sb-side{grid-area:best; align-self:start; display:flex; flex-direction:column; align-items:flex-end; gap:6px}
+.sb-best{font-size:12px; font-weight:700; color:var(--ink-soft); white-space:nowrap}
+.sb-freeze{display:inline-flex; align-items:center; gap:4px; padding:3px 8px 3px 6px; border-radius:var(--r-pill); background:color-mix(in srgb, var(--win) 18%, transparent); color:var(--win); font-size:12.5px; font-weight:800}
+.sb-freeze svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.sb-day.frozen .sb-dot{background:transparent; box-shadow:inset 0 0 0 2.5px var(--win)}
+/* Streak celebration */
+.celebrate{position:absolute; inset:0; z-index:11; display:grid; place-items:center; background:var(--bg); padding:24px 16px; box-sizing:border-box}
+.cel-card{display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; max-width:380px; text-align:center}
+.cel-flame{width:112px; height:112px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:var(--accent-ink); animation:flameIn .7s cubic-bezier(.3,1.6,.5,1) both}
+.cel-flame svg{width:64px; height:64px; fill:currentColor; animation:flicker 1.2s ease-in-out .7s 2}
+.cel-num{font:800 92px/1 var(--font-display); letter-spacing:-.04em; font-variant-numeric:tabular-nums; margin-top:6px}
+.cel-num.pop{animation:numPop .5s cubic-bezier(.3,1.7,.5,1)}
+.celebrate h2{margin:0; font:800 30px/1.1 var(--font-display); letter-spacing:-.02em; text-wrap:balance}
+.cel-sub{margin:0; color:var(--ink-soft); font-size:16px; line-height:1.45; text-wrap:balance}
+.cel-week{width:100%; border-top:0; margin-top:8px; padding:12px; border-radius:var(--r-card); background:var(--panel); box-shadow:inset 0 0 0 1.5px var(--glass-line); box-sizing:border-box}
+.cel-week .sb-day.today .sb-dot{animation:dotFill .45s cubic-bezier(.3,1.7,.5,1) .9s both}
+.cel-bonus{margin:4px 0 0; padding:10px 14px; border-radius:14px; background:color-mix(in srgb, var(--win) 16%, transparent); color:var(--ink); font-size:14.5px; font-weight:700; line-height:1.4}
+.celebrate .btn{width:100%; margin-top:10px}
+@keyframes flameIn{from{transform:scale(.3); opacity:0}to{transform:none; opacity:1}}
+@keyframes flicker{50%{transform:scale(1.08) rotate(-3deg)}}
+@keyframes numPop{0%{transform:scale(.6)}100%{transform:none}}
+@keyframes dotFill{0%{transform:scale(.4); background:var(--slot)}100%{transform:none}}
+.sb-week{grid-area:week; display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-top:6px; padding-top:8px; border-top:1.5px solid var(--slot)}
+.sb-day{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; font-weight:700; text-transform:uppercase; color:var(--ink-soft)}
+.sb-dot{width:14px; height:14px; border-radius:50%; background:var(--slot)}
+.sb-day.done .sb-dot{background:var(--accent)}
+.sb-day.today .sb-dot{box-shadow:0 0 0 2px var(--accent-line)}
+.sb-day.today{color:var(--ink)}
+.streak-bar.live .sb-flame{background:var(--accent); color:var(--accent-ink)}
+.streak-bar.risk .sb-text small{color:var(--accent-text); font-weight:700}
+.hero-shelf{display:flex; gap:calc(var(--hs) * .34); align-items:flex-end; --hs:clamp(24px, 3.6vh, 34px); padding-top:14px}
+.mini-glass{ /* in How to play the first child sits at the bottom, like the game's tubes */
+  display:flex; flex-direction:column-reverse; justify-content:flex-start; gap:calc(var(--hs) * .12);
+  padding:calc(var(--hs) * .16) calc(var(--hs) * .14); box-sizing:border-box; width:calc(var(--hs) * 1.28 + 4px);
+  height:calc(5 * var(--hs) + 4 * var(--hs) * .12 + var(--hs) * .32 + 4px);
+  border:2px solid var(--glass-line); border-top-color:transparent; position:relative;
+  border-radius:calc(var(--hs) * .22) calc(var(--hs) * .22) calc(var(--hs) * .52) calc(var(--hs) * .52); background:var(--glass);
+}
+.hero-shelf .mini-glass{flex-direction:column; justify-content:flex-end} /* the logo reads top-down */
+.hero-shelf .mini-glass .mini-tile:last-child, .demo .mini-glass .mini-tile:first-child{border-bottom-left-radius:calc(var(--hs) * .38 - 2px); border-bottom-right-radius:calc(var(--hs) * .38 - 2px)}
+.mini-glass::before{content:""; position:absolute; left:-7px; right:-7px; top:-2px; height:4px; border-radius:4px; background:var(--glass-line)}
+.mini-tile{
+  width:var(--hs); height:var(--hs); border-radius:var(--r-tile); display:grid; place-items:center; flex:none;
+  background:var(--tile); color:var(--tile-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tile-edge) 55%, transparent);
+  font:800 calc(var(--hs) * .58)/1 var(--font-display);
+  animation:drop .62s cubic-bezier(.34,1.4,.5,1) both; animation-delay:var(--d,0ms);
+}
+.mini-tile.lit{background:var(--win); color:var(--win-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--win-edge) 70%, transparent)}
+.hero-shelf.rest .mini-tile{animation:none}
+@keyframes drop{from{transform:translateY(calc(var(--hs) * -6))} to{transform:none}}
+.home-main{display:flex; flex-direction:column; gap:16px; width:100%; max-width:420px; justify-self:center; min-width:0}
+.wordmark{margin:0; font:800 clamp(40px, 12vw, 64px)/.95 var(--font-display); letter-spacing:-.03em; text-align:center}
+.tag{margin:0; color:var(--ink-soft); font-size:16px; line-height:1.45; text-align:center; text-wrap:balance}
+.facts{margin:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px 14px; font-size:13px; font-weight:700; color:var(--ink)}
+.facts span{display:inline-flex; align-items:center; gap:6px}
+.facts span::before{content:""; width:7px; height:7px; border-radius:2px; background:var(--accent)}
+.play-wrap{display:flex; flex-direction:column; gap:8px}
+.play-wrap .btn{width:100%; min-height:58px; font-size:17px}
+.progress-line{margin:0; text-align:center; font-size:13px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+.daily-card{
+  appearance:none; border:0; text-align:left; cursor:pointer; width:100%;
+  background:var(--panel); border-radius:var(--r-card); padding:16px 18px; box-shadow:inset 0 0 0 1.5px var(--glass-line), 0 6px 18px var(--shadow);
+  display:grid; grid-template-columns:1fr auto; gap:6px 12px; transition:transform .16s ease, box-shadow .16s ease;
+}
+@media (hover:hover){ .daily-card:hover{transform:translateY(-2px); box-shadow:inset 0 0 0 1.5px var(--glass-line), 0 10px 24px var(--shadow)} }
+.daily-card:active{transform:translateY(1px)}
+.dc-title{font:800 20px/1.1 var(--font-display); letter-spacing:-.01em}
+.dc-date{font-size:13px; font-weight:700; color:var(--ink-soft); align-self:center}
+.dc-body{grid-column:1 / -1; font-size:14.5px; color:var(--ink-soft); line-height:1.4}
+.dc-foot{grid-column:1 / -1; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; font-weight:700; padding-top:8px; border-top:1.5px solid var(--slot)}
+.dc-streak{color:var(--accent-text)}
+.dc-count{color:var(--ink-soft); font-variant-numeric:tabular-nums}
+/* Until today's puzzle is solved, the daily card is the biggest button on the home screen. */
+.dc-go{display:none}
+.daily-card.hero{background:var(--cta); color:var(--cta-ink); padding:20px 20px 18px; box-shadow:0 3px 0 var(--cta-edge), 0 10px 26px var(--shadow)}
+@media (hover:hover){ .daily-card.hero:hover{box-shadow:0 4px 0 var(--cta-edge), 0 14px 30px var(--shadow)} }
+.daily-card.hero .dc-title{font-size:26px}
+.daily-card.hero .dc-date, .daily-card.hero .dc-body, .daily-card.hero .dc-count, .daily-card.hero .dc-streak{color:inherit; opacity:.85}
+.daily-card.hero .dc-foot{border-top-color:color-mix(in srgb, currentColor 20%, transparent)}
+.daily-card.hero .dc-go{display:flex; grid-column:1 / -1; justify-content:center; align-items:center; min-height:48px; margin-top:6px; border-radius:var(--r-pill); background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:16.5px}
+.home-main.daily-first .play-wrap .btn{min-height:50px; font-size:16px}
+.daily-wrap{display:flex; flex-direction:column; gap:8px}
+.lb-open{min-height:46px; font-size:14.5px}
+.lb-open svg{width:20px; height:20px}
+/* Daily leaderboard */
+.lb-sub{margin:-6px 0 0; color:var(--ink-soft); font-size:14px; line-height:1.45}
+.lb-note{margin:0; padding:10px 12px; border-radius:12px; background:var(--slot); font-size:14px; line-height:1.45}
+.lb-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.lb-row{display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--slot)}
+.lb-row.me{background:color-mix(in srgb, var(--accent) 32%, transparent); box-shadow:inset 0 0 0 1.5px var(--accent-line)}
+.lb-row.gap{background:none; padding:0 12px; color:var(--ink-soft); display:block; text-align:center}
+.lb-rank{font:800 18px/1 var(--font-display); text-align:center; font-variant-numeric:tabular-nums}
+.lb-row.top .lb-rank{color:var(--gold)}
+.lb-name{font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb-score{text-align:right; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap}
+.lb-score small{display:block; font-weight:600; font-size:11.5px; color:var(--ink-soft)}
+.lb-same{margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.4}
+.s-rank{margin:0; font:800 18px/1.2 var(--font-display)}
+.home-actions{display:grid; grid-template-columns:1fr 1fr 46px 46px; gap:8px; align-items:center}
+.home-actions .btn{min-height:46px; font-size:15px; padding:0 12px}
+.home-actions .icon-btn{box-shadow:inset 0 0 0 1.5px var(--glass-line); background:var(--panel); border-radius:var(--r-pill); width:46px; height:46px}
+@media (min-width:900px) and (min-height:560px){
+  .home{grid-template-columns:1fr 1fr; align-items:center; gap:56px}
+  .hero-shelf{--hs:clamp(44px, 7.2vh, 62px)}
+  .home-main{justify-self:start}
+  .wordmark, .tag{text-align:left}
+  .facts{justify-content:flex-start}
+}
+
+/* ---------- Levels ---------- */
+.levels-scroll{flex:1; min-height:0; overflow-y:auto; padding:8px 2px 24px; display:flex; flex-direction:column; gap:22px}
+.chapter{display:flex; flex-direction:column; gap:10px}
+.chapter-head{display:flex; justify-content:space-between; align-items:baseline}
+.chapter-head span{font-size:12.5px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+.shelf-row{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; padding:4px 4px 10px; position:relative}
+.shelf-row::after{content:""; position:absolute; left:0; right:0; bottom:0; height:5px; border-radius:5px; background:var(--glass-line)}
+.lvl{appearance:none; border:0; background:none; cursor:pointer; padding:6px 0 2px; min-width:0; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:6px}
+.lvl .face{
+  width:min(52px, 100%); aspect-ratio:1; max-width:100%; border-radius:var(--r-tile); display:grid; place-items:center;
+  background:var(--tile); color:var(--tile-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tile-edge) 55%, transparent);
+  font:800 21px/1 var(--font-display); transition:transform .15s ease, box-shadow .15s ease;
+}
+.lvl .stars{display:flex; gap:1px}
+.lvl .stars .star{width:12px; height:12px}
+.lvl .cat{font-size:11px; color:var(--ink-soft); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lvl.current .face{box-shadow:0 0 0 3px var(--accent-line)}
+.lvl.current .cat{color:var(--ink); font-weight:700}
+.lvl:disabled{cursor:default}
+.lvl:disabled .face{background:var(--slot); color:var(--ink-soft); box-shadow:none}
+.lvl:disabled .face svg{width:18px; height:18px; opacity:.7}
+@media (hover:hover){ .lvl:not(:disabled):hover .face{transform:translateY(-2px)} }
+.lvl:not(:disabled):active .face{transform:translateY(1px)}
+
+/* ---------- Game ---------- */
+.rack{flex:none; display:flex; flex-direction:column; align-items:center; gap:10px; padding-block:4px}
+.theme{margin:0; font:800 clamp(26px, 7.4vw, 34px)/1 var(--font-display); letter-spacing:-.02em; text-align:center; text-wrap:balance}
+.theme.pending{visibility:hidden}
+.rack .eyebrow{margin-top:-4px}
+.slots{display:flex; flex-wrap:wrap; justify-content:center; gap:10px 16px; --b:26px}
+.word{display:flex; gap:3px}
+.box{width:var(--b); height:var(--b); border-radius:6px; background:var(--slot); display:grid; place-items:center; font:800 calc(var(--b) * .6)/1 var(--font-display); color:transparent}
+.word.hinted .box{background:transparent; box-shadow:inset 0 0 0 1.5px var(--hint); color:var(--ink-soft)}
+.word.found .box{background:var(--win); color:var(--win-ink); box-shadow:none}
+.word.pop .box{animation:pop .42s cubic-bezier(.3,.8,.3,1.4) both; animation-delay:calc(var(--k) * 45ms)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:none}}
+.coach{margin:0; min-height:20px; font-size:14px; line-height:1.4; color:var(--ink-soft); text-align:center; text-wrap:balance; max-width:36ch}
+.coach b{color:var(--ink)}
+
+.shelf{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px}
+.row{display:flex; align-items:flex-end}
+/* The gap between tubes belongs to the tubes' tap areas, so narrow tubes still get a big target. */
+.tube{appearance:none; border:0; background:none; padding:0 calc(var(--cg) / 2); margin:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; border-radius:12px}
+.tube:focus-visible{outline:none}
+.tube:focus-visible .glass{outline:3px solid var(--accent-line); outline-offset:3px}
+.lz{display:block; height:var(--lz)}
+.glass{
+  position:relative; display:block; box-sizing:border-box;
+  width:calc(var(--s) + 2 * var(--px) + 4px);
+  height:calc(var(--cap) * var(--s) + (var(--cap) - 1) * var(--g) + 2 * var(--py) + 4px);
+  border:2px solid var(--glass-line); border-top-color:transparent;
+  border-radius:calc(var(--s) * .22) calc(var(--s) * .22) calc(var(--s) * .5) calc(var(--s) * .5);
+  background:var(--glass); transition:border-color .15s, background-color .15s, opacity .15s;
+}
+.glass::before{content:""; position:absolute; left:-6px; right:-6px; top:-2px; height:4px; border-radius:4px; background:var(--glass-line); transition:background-color .15s}
+.mark{position:absolute; left:var(--px); width:var(--s); height:var(--s); border-radius:calc(var(--s) * .2); bottom:calc(var(--py) + var(--j) * (var(--s) + var(--g))); background:var(--slot); opacity:.55}
+@media (hover:hover){ .tube:hover .glass{background:var(--slot)} }
+.tube.sel .glass{border-color:var(--accent-line); border-top-color:transparent}
+.tube.sel .glass::before{background:var(--accent-line)}
+.tube.nope .glass{animation:nope .32s}
+@keyframes nope{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+/* A locked tube closes: green glass, a green rim across the top and a lid. */
+.tube.locked{cursor:default}
+.tube.locked .glass{border-color:var(--win); background:color-mix(in srgb, var(--win) 12%, transparent)}
+.tube.locked .glass::before{background:var(--win)}
+.tube.locked .glass::after, .mini-glass.capped::after{content:""; position:absolute; left:50%; top:-12px; width:48%; height:9px; translate:-50% 0; border-radius:5px 5px 2px 2px; background:var(--win)}
+.tube.locked .glass::after{animation:lid .36s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes lid{from{transform:translateY(-16px)}to{transform:none}}
+.tube.locked .mark{opacity:.2}
+.tube.locked .glass{opacity:.62; transition:border-color .15s, background-color .15s, opacity .5s ease .55s}
+@media (hover:hover){ .tube.locked:hover .glass{background:color-mix(in srgb, var(--win) 12%, transparent)} }
+.mini-glass.capped{border-color:var(--win)}
+.mini-glass.capped::before{background:var(--win)}
+/* While a letter is lifted, tubes that can't take it fade back */
+.tube.blocked .glass{opacity:.45}
+
+.thumb{flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding-top:6px}
+.thumb button{
+  appearance:none; border:0; cursor:pointer; min-height:56px; border-radius:var(--r-card); background:var(--panel);
+  box-shadow:inset 0 0 0 1.5px var(--glass-line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  font-size:12.5px; font-weight:700; transition:transform .14s, background-color .14s;
+}
+@media (hover:hover){ .thumb button:not(:disabled):hover{transform:translateY(-1px)} }
+.thumb button:not(:disabled):active{transform:translateY(2px)}
+.thumb button:disabled{opacity:.4; cursor:default}
+.ico{position:relative; display:grid}
+.badge{position:absolute; top:-7px; right:-13px; min-width:18px; height:18px; padding:0 5px; box-sizing:border-box; border-radius:9px; background:var(--accent); color:var(--accent-ink); font:800 11px/18px var(--font-ui); text-align:center; font-variant-numeric:tabular-nums}
+
+/* ---------- Floating tiles ---------- */
+.tiles{position:absolute; inset:0; pointer-events:none; z-index:5; transition:opacity .2s}
+/* The outer .tile only moves (position); the inner .face carries the look and the squash/hop animations. */
+.tile{position:absolute; left:0; top:0; width:var(--s); height:var(--s); transform-origin:0 0; transition:transform .24s cubic-bezier(.3,.75,.25,1.08), opacity .22s ease; will-change:transform}
+.tile .face{
+  display:grid; place-items:center; width:100%; height:100%; transform-origin:50% 100%;
+  border-radius:calc(var(--s) * .22); background:var(--tile); color:var(--tile-ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tile-edge) 55%, transparent);
+  font:800 calc(var(--s) * .58)/1 var(--font-display);
+  transition:background-color .18s, color .18s, box-shadow .18s, opacity .15s;
+}
+.tile .ch{display:block; transform:translateY(-.03em)}
+/* The bottom tile's lower corners follow the round bottom of the glass, one gap inside it */
+.tile.base .face{border-bottom-left-radius:var(--rb); border-bottom-right-radius:var(--rb)}
+.tile.up .face{box-shadow:0 0 0 3px var(--accent-line)}
+.tile.faded .face{opacity:.62; transition:background-color .18s, color .18s, box-shadow .18s, opacity .5s ease .55s}
+.tile.dim .face{opacity:.42}
+.tile.land .face{animation:land .28s ease-out}
+.tile.won .face{background:var(--win); color:var(--win-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--win-edge) 70%, transparent); animation:hop .46s cubic-bezier(.3,.8,.3,1) both; animation-delay:var(--d,0ms)}
+.tile.cheer .face{animation:cheer .5s cubic-bezier(.3,.8,.3,1) both; animation-delay:var(--d,0ms); opacity:1}
+.tile.fly{transition:transform .42s cubic-bezier(.5,0,.2,1)}
+@keyframes land{0%{transform:scale(1.1,.84)}55%{transform:scale(.97,1.04)}100%{transform:none}}
+@keyframes hop{0%{transform:none}40%{transform:translateY(-26%) scale(1.06)}100%{transform:none}}
+@keyframes cheer{0%{transform:none}40%{transform:translateY(-34%) rotate(-4deg)}100%{transform:none}}
+
+/* ---------- Theme reveal at level start ---------- */
+.intro{position:absolute; inset:0; z-index:9; display:grid; place-items:center; cursor:pointer}
+.intro-scrim{position:absolute; inset:0; background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); transition:opacity .4s ease}
+.intro-card{position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; padding:0 16px; text-align:center; animation:introIn .5s cubic-bezier(.2,.8,.2,1) both}
+.intro-theme{font:800 clamp(46px, 15vw, 78px)/1 var(--font-display); letter-spacing:-.03em; transition:transform .5s cubic-bezier(.55,0,.2,1)}
+.intro-sub{font-size:16px; font-weight:700; color:var(--ink-soft)}
+.intro-eyebrow, .intro-sub{transition:opacity .25s ease}
+.intro.out .intro-scrim, .intro.out .intro-eyebrow, .intro.out .intro-sub{opacity:0}
+@keyframes introIn{from{transform:scale(.86); opacity:0}to{transform:none; opacity:1}}
+
+/* Short message when a tap can't do anything */
+.toast{
+  position:absolute; left:50%; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); translate:-50% 0; z-index:8;
+  max-width:calc(100% - 32px); box-sizing:border-box; padding:10px 16px; border-radius:var(--r-pill);
+  background:var(--ink); color:var(--bg); font-size:14px; font-weight:700; text-align:center; pointer-events:none; box-shadow:0 8px 24px var(--shadow);
+}
+.toast.show{animation:toast .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toast{from{transform:translateY(10px); opacity:0}to{transform:none; opacity:1}}
+
+/* ---------- Sheets ---------- */
+.sheet-wrap{position:absolute; inset:0; z-index:10; display:flex; align-items:flex-end; justify-content:center; background:var(--scrim); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.sheet{
+  position:relative; width:100%; max-width:520px; box-sizing:border-box; background:var(--panel); border-radius:24px 24px 0 0;
+  padding:24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow:0 -10px 40px var(--shadow); display:flex; flex-direction:column; gap:16px; max-height:92%; overflow-y:auto;
+  animation:rise .36s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes rise{from{transform:translateY(48px)}to{transform:none}}
+.sheet h2{margin:0; font:800 30px/1.05 var(--font-display); letter-spacing:-.02em; text-wrap:balance}
+.sheet .close{position:absolute; top:12px; right:12px}
+.big-stars{display:flex; gap:6px}
+.big-stars .star{width:42px; height:42px}
+.big-stars .star.on{animation:starpop .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay:calc(var(--k) * 150ms + 120ms)}
+@keyframes starpop{0%{transform:scale(.2) rotate(-25deg)}100%{transform:none}}
+.star-note{margin:-6px 0 0; font-size:13.5px; color:var(--ink-soft)}
+.s-words{margin:0; display:flex; flex-wrap:wrap; gap:6px}
+.s-words span{padding:6px 10px; border-radius:8px; background:var(--slot); font:800 14px/1 var(--font-display); letter-spacing:.05em}
+.s-words span.h{box-shadow:inset 0 0 0 1.5px var(--hint); background:transparent}
+.stats{margin:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px}
+.stats div{background:var(--slot); border-radius:14px; padding:10px 12px; min-width:0}
+.stats dt{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); overflow-wrap:anywhere}
+.stats dd{margin:2px 0 0; font:800 24px/1.1 var(--font-display); font-variant-numeric:tabular-nums}
+.reward{align-self:flex-start; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:var(--r-pill); background:var(--accent); color:var(--accent-ink); font-size:13.5px; font-weight:700}
+.share{margin:0; padding:12px 14px; border-radius:14px; background:var(--slot); font:500 15px/1.5 var(--font-ui); white-space:pre-wrap; -webkit-user-select:text; user-select:text}
+.s-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.s-actions .btn{padding:0 12px}
+.set-row{display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:56px; padding-block:6px; border-bottom:1.5px solid var(--slot)}
+.set-block{display:flex; flex-direction:column; gap:10px; padding-block:6px 14px; border-bottom:1.5px solid var(--slot)}
+.lbl{display:flex; flex-direction:column; gap:2px; font-weight:700; font-size:15.5px}
+.lbl small{font-weight:400; font-size:13px; color:var(--ink-soft); line-height:1.4}
+.seg{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px; padding:4px; border-radius:var(--r-pill); background:var(--slot)}
+.seg button{appearance:none; border:0; min-height:44px; border-radius:var(--r-pill); background:none; font-weight:700; font-size:14.5px; cursor:pointer; transition:background-color .15s, box-shadow .15s}
+.seg button[aria-checked="true"]{background:var(--panel); box-shadow:0 2px 8px var(--shadow)}
+.switch{appearance:none; border:0; background:none; padding:0; width:56px; height:44px; border-radius:var(--r-pill); position:relative; cursor:pointer; flex:none}
+.switch::before{content:""; position:absolute; left:2px; top:6px; width:52px; height:32px; border-radius:var(--r-pill); background:var(--slot); box-shadow:inset 0 0 0 1.5px var(--glass-line); transition:background-color .18s}
+.switch::after{content:""; position:absolute; top:9px; left:5px; width:26px; height:26px; border-radius:50%; background:var(--knob); box-shadow:0 1px 4px var(--shadow); transition:transform .18s ease}
+.switch[aria-checked="true"]::before{background:var(--win); box-shadow:none}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.confirm{display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:14px; background:var(--slot)}
+.confirm p{margin:0; font-size:14.5px; line-height:1.45}
+.demo{display:flex; align-items:flex-end; justify-content:center; gap:18px; padding:14px 0 4px; --hs:30px}
+.demo .arrow{align-self:center; color:var(--ink-soft)}
+.demo .lifted{box-shadow:0 0 0 3px var(--accent-line); margin-bottom:10px}
+.demo .mini-tile{animation:none}
+.demo-col{display:flex; flex-direction:column; align-items:center}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; font-size:15px; line-height:1.45}
+.steps li{display:flex; gap:12px; align-items:flex-start}
+.steps .n{flex:none; width:26px; height:26px; border-radius:7px; display:grid; place-items:center; background:var(--tile); color:var(--tile-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tile-edge) 55%, transparent); font:800 14px/1 var(--font-display)}
+
+@media (prefers-reduced-motion: reduce){
+  .tile, .tile.fly{transition-duration:.01s}
+  .cel-flame, .cel-flame svg, .cel-num.pop, .cel-week .sb-day.today .sb-dot, .tile .face, .tile.won .face, .tile.land .face, .tile.cheer .face, .toast.show, .word.pop .box, .mini-tile, .sheet, .tube.nope .glass, .big-stars .star.on, .tube.locked .glass::after, .intro-card{animation:none}
+  .intro-theme{transition:none}
+  .btn, .daily-card, .lvl .face{transition:none}
+}
+</style>
+
+<div class="app" id="app" data-view="home">
+  <!-- Home -->
+  <section class="view home" id="home" aria-labelledby="homeTitle">
+    <button class="streak-bar" id="streakBar">
+      <span class="sb-flame" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.3 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.9 2.6-5 .1 1.8.9 3 2 3.4-.4-3.2-.4-5.6.2-8.4z"/></svg></span>
+      <span class="sb-num" id="sbNum">0</span>
+      <span class="sb-text"><b id="sbLabel"></b><small id="sbSub"></small></span>
+      <span class="sb-side"><span class="sb-best" id="sbBest"></span><span class="sb-freeze" id="sbFreeze" hidden><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span id="sbFreezeN">0</span></span></span>
+      <span class="sb-week" id="sbWeek" aria-hidden="true"></span>
+    </button>
+    <div class="home-hero">
+      <div class="hero-shelf" id="heroShelf" aria-hidden="true">
+        <div class="mini-glass">
+          <span class="mini-tile" style="--d:520ms">S</span><span class="mini-tile" style="--d:440ms">T</span><span class="mini-tile" style="--d:360ms">A</span><span class="mini-tile" style="--d:280ms">C</span><span class="mini-tile" style="--d:200ms">K</span>
+        </div>
+        <div class="mini-glass capped">
+          <span class="mini-tile lit" style="--d:820ms">W</span><span class="mini-tile lit" style="--d:740ms">O</span><span class="mini-tile lit" style="--d:660ms">R</span><span class="mini-tile lit" style="--d:580ms">D</span>
+        </div>
+      </div>
+    </div>
+    <div class="home-main">
+      <h1 class="wordmark" id="homeTitle">Stackword</h1>
+      <p class="tag" id="tTag"></p>
+      <p class="facts"><span id="tFact1"></span><span id="tFact2"></span></p>
+      <div class="play-wrap" id="playWrap">
+        <button class="btn primary" id="btnPlay"></button>
+        <p class="progress-line" id="progressLine"></p>
+      </div>
+      <div class="daily-wrap" id="dailyWrap">
+      <button class="daily-card" id="btnDaily">
+        <span class="dc-title" id="dcTitle"></span>
+        <span class="dc-date" id="dcDate"></span>
+        <span class="dc-body" id="dcBody"></span>
+        <span class="dc-foot"><span class="dc-streak" id="dcStreak"></span><span class="dc-count" id="dcCount"></span></span>
+        <span class="dc-go" id="dcGo"></span>
+      </button>
+      <button class="btn ghost lb-open" id="btnBoard"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span id="tBoard"></span></button>
+      </div>
+      <div class="home-actions">
+        <button class="btn ghost" id="btnLevels"></button>
+        <button class="btn ghost" id="btnHow"></button>
+        <button class="icon-btn" id="btnTheme"></button>
+        <button class="icon-btn" id="btnSettingsHome"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Levels -->
+  <section class="view levels" id="levels" hidden aria-labelledby="levelsTitle">
+    <header class="bar">
+      <button class="icon-btn" id="btnLevelsBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="bar-title"><b id="levelsTitle"></b><span id="levelsSub"></span></div>
+      <span></span>
+    </header>
+    <div class="levels-scroll" id="levelsScroll"></div>
+  </section>
+
+  <!-- Game -->
+  <section class="view game" id="game" hidden aria-labelledby="gTitle">
+    <header class="bar">
+      <button class="icon-btn" id="btnGameBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="bar-title"><b id="gTitle"></b><span id="gMoves"></span></div>
+      <button class="icon-btn" id="btnSettingsGame"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </header>
+    <div class="rack">
+      <h2 class="theme" id="gTheme"></h2>
+      <div class="eyebrow" id="gCat"></div>
+      <div class="slots" id="gSlots"></div>
+      <p class="coach" id="gCoach"></p>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <nav class="thumb" id="thumb">
+      <button id="btnUndo"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span id="tUndo"></span></button>
+      <button id="btnRestart"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span id="tRestart"></span></button>
+      <button id="btnHint"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="badge" id="hintBadge">3</span></span><span id="tHint"></span></button>
+    </nav>
+  </section>
+
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Theme reveal -->
+  <div class="intro" id="intro" hidden>
+    <div class="intro-scrim"></div>
+    <div class="intro-card" aria-live="polite">
+      <div class="eyebrow intro-eyebrow" id="introEyebrow"></div>
+      <div class="intro-theme" id="introTheme"></div>
+      <div class="intro-sub" id="introSub"></div>
+    </div>
+  </div>
+
+  <!-- Streak celebration (after the first daily solve of the day) -->
+  <div class="celebrate" id="celebrate" hidden>
+    <div class="cel-card" role="dialog" aria-modal="true" aria-labelledby="celTitle">
+      <span class="cel-flame" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.3 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.9 2.6-5 .1 1.8.9 3 2 3.4-.4-3.2-.4-5.6.2-8.4z"/></svg></span>
+      <span class="cel-num" id="celNum">1</span>
+      <h2 id="celTitle"></h2>
+      <p class="cel-sub" id="celSub"></p>
+      <span class="sb-week cel-week" id="celWeek" aria-hidden="true"></span>
+      <p class="cel-bonus" id="celBonus" hidden></p>
+      <button class="btn primary" id="celGo"></button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+      <div class="eyebrow" id="sEyebrow"></div>
+      <div class="big-stars" id="sStars"></div>
+      <h2 id="sTitle"></h2>
+      <p class="star-note" id="sNote" hidden></p>
+      <p class="s-words" id="sWords"></p>
+      <dl class="stats">
+        <div><dt id="sLblMoves"></dt><dd id="sMoves">0</dd></div>
+        <div><dt id="sLblBest"></dt><dd id="sBest">0</dd></div>
+        <div><dt id="sLblHints"></dt><dd id="sHints">0</dd></div>
+      </dl>
+      <span class="reward" id="sReward" hidden></span>
+      <pre class="share" id="sShare" hidden></pre>
+      <p class="s-rank" id="sRank" hidden></p>
+      <button class="btn ghost" id="sBoard" hidden></button>
+      <div class="s-actions">
+        <button class="btn ghost" id="sBack"></button>
+        <button class="btn primary" id="sNext"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily leaderboard -->
+  <div class="sheet-wrap" id="board" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+      <button class="icon-btn close" id="lbClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="lbTitle"></h2>
+      <p class="lb-sub" id="lbSub"></p>
+      <p class="lb-note" id="lbNote" hidden></p>
+      <ol class="lb-list" id="lbList"></ol>
+      <p class="lb-same" id="lbSame"></p>
+      <button class="btn primary" id="lbPlay" hidden></button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="sheet-wrap" id="settings" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="icon-btn close" id="setClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="setTitle"></h2>
+      <div>
+        <div class="set-block">
+          <span class="lbl" id="lblLang"><span id="tLang"></span><small id="tLangNote"></small></span>
+          <div class="seg" role="radiogroup" aria-labelledby="lblLang">
+            <button role="radio" data-lang="en" lang="en">English</button>
+            <button role="radio" data-lang="pl" lang="pl">Polski</button>
+            <button role="radio" data-lang="es" lang="es">Español</button>
+          </div>
+        </div>
+        <div class="set-row"><span class="lbl" id="lblLock"><span id="tLock"></span><small id="tLockNote"></small></span><button class="switch" id="swLock" role="switch" aria-labelledby="lblLock" aria-checked="true"></button></div>
+        <div class="set-row"><span class="lbl" id="lblDark"><span id="tDark"></span><small id="tDarkNote"></small></span><button class="switch" id="swDark" role="switch" aria-labelledby="lblDark" aria-checked="false"></button></div>
+        <div class="set-row"><span class="lbl" id="lblSound"><span id="tSound"></span><small id="tSoundNote"></small></span><button class="switch" id="swSound" role="switch" aria-labelledby="lblSound" aria-checked="true"></button></div>
+        <div class="set-row"><span class="lbl" id="lblHaptics"><span id="tHaptics"></span><small id="tHapticsNote"></small></span><button class="switch" id="swHaptics" role="switch" aria-labelledby="lblHaptics" aria-checked="true"></button></div>
+        <div class="set-row"><span class="lbl"><span id="tTut"></span><small id="tTutNote"></small></span><button class="btn ghost" id="btnReplayTut" style="min-height:44px"></button></div>
+      </div>
+      <button class="btn ghost" id="btnReset"></button>
+      <div class="confirm" id="resetConfirm" hidden>
+        <p id="tResetText"></p>
+        <div class="s-actions"><button class="btn ghost" id="resetCancel"></button><button class="btn danger" id="resetGo"></button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="sheet-wrap" id="howto" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <button class="icon-btn close" id="howClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="howTitle"></h2>
+      <div class="demo" aria-hidden="true">
+        <div class="demo-col"><span class="mini-tile lifted" id="demoLift">T</span><div class="mini-glass" id="demoStart" style="height:calc(3 * var(--hs) + 2 * var(--hs) * .12 + var(--hs) * .32 + 4px)"><span class="mini-tile">C</span><span class="mini-tile">A</span></div></div>
+        <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="demo-col"><div class="mini-glass capped" id="demoDone" style="height:calc(3 * var(--hs) + 2 * var(--hs) * .12 + var(--hs) * .32 + 4px)"><span class="mini-tile lit">C</span><span class="mini-tile lit">A</span><span class="mini-tile lit">T</span></div></div>
+      </div>
+      <ol class="steps">
+        <li><span class="n">1</span><span id="tRule1"></span></li>
+        <li><span class="n">2</span><span id="tRule2"></span></li>
+        <li><span class="n">3</span><span id="howRule3"></span></li>
+      </ol>
+      <button class="btn primary" id="howDone"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- CORE-START ----------
+// Word lists per language. Answers are 3–5 letters. "also" words are never answers but must not be spellable either,
+// so a player can't build a real theme word that doesn't count. Spanish drops accents (as Spanish word games do) and keeps Ñ.
+// Commonness: an unmarked word is an everyday word, one * marks a less common word, two ** a rare one.
+// Everyday words come up most often; rare words are held back, especially in the first ten levels.
+const CAT_KEYS = ['fruit', 'animals', 'birds', 'weather', 'body', 'space', 'colors', 'music', 'kitchen', 'trees', 'ocean', 'clothes'];
+const LANGS = {
+  en: {
+    tutorial:['Pets', 'CAT', 'DOG'],
+    names:{fruit:'Fruit', animals:'Animals', birds:'Birds', weather:'Weather', body:'Body parts', space:'Space', colors:'Colors', music:'Instruments', kitchen:'Kitchen', trees:'Trees', ocean:'By the sea', clothes:'Clothes'},
+    words:{
+      fruit:'PEAR PLUM LIME KIWI APPLE MANGO LEMON GRAPE PEACH MELON FIG* DATE* OLIVE* BERRY* GUAVA**',
+      animals:'CAT DOG PIG COW FOX BEAR WOLF DEER LION GOAT TIGER HORSE ZEBRA SHEEP MOUSE PANDA MOLE* SEAL* HARE* CAMEL* OTTER* LLAMA* KOALA* MOOSE* YAK** ELK** BISON**',
+      birds:'OWL HEN DOVE CROW SWAN DUCK HAWK ROBIN EAGLE GOOSE EMU* JAY* GULL* STORK* CRANE* RAVEN* FINCH* HERON* WREN** LARK** TERN** IBIS** QUAIL** EGRET**',
+      weather:'FOG ICE SUN RAIN SNOW WIND HEAT STORM CLOUD DEW* HAIL* MIST* SMOG* FROST* FLOOD* GALE** GUST** SLEET**',
+      body:'ARM LEG EYE EAR LIP TOE HAND FOOT KNEE NOSE NECK HEAD HAIR HEART TOOTH MOUTH HIP* JAW* CHIN* ELBOW* THUMB* ANKLE* WRIST* RIB** SHIN** SKULL**',
+      space:'SUN STAR MOON MARS EARTH ALIEN COMET UFO* ORBIT* VENUS* PLUTO* ORB** NOVA**',
+      colors:'RED BLUE PINK GOLD GRAY BLACK WHITE GREEN TAN* NAVY* MINT* TEAL* BEIGE* CREAM* CORAL* RUBY** JADE** AMBER** IVORY** LILAC** MAUVE**',
+      music:'DRUM HARP BELL PIANO FLUTE SAX* TUBA* GONG* CELLO* BANJO* ORGAN* LUTE** OBOE** VIOLA** BUGLE** SITAR**',
+      kitchen:'POT PAN CUP MUG JAR LID FORK BOWL DISH OVEN SINK KNIFE SPOON PLATE WOK* TRAY* WHISK* GRILL* LADLE** TONGS**',
+      trees:'OAK PINE PALM BIRCH MAPLE ELM* FIR* ASH* CEDAR* BEECH* YEW** TEAK** ALDER** LARCH** ASPEN** HAZEL** ROWAN**',
+      ocean:'SEA WAVE SAND CRAB FISH SHELL SHARK WHALE BAY* EEL* TIDE* REEF* SQUID* CORAL* PEARL* COD** KELP**',
+      clothes:'HAT CAP TIE BOOT SOCK COAT SHOE SCARF SHIRT SKIRT JEANS GLOVE DRESS VEST* ROBE* APRON* CLOAK**',
+    },
+    also:{
+      fruit:'PRUNE GOJI YUZU SLOE',
+      animals:'RAT BAT APE EWE RAM HOG DOE BOAR MULE PUMA LYNX MINK HIPPO RHINO SKUNK SLOTH HYENA LEMUR',
+      birds:'KITE LOON ROOK KIWI SWIFT MACAW',
+      weather:'HAZE THAW SLUSH',
+      body:'GUM LAP BACK HEEL BROW CALF NAIL VEIN BONE SKIN FACE PALM LIVER SPINE CHEST BELLY TORSO',
+      space:'SKY SPACE DUST VOID RING LUNAR SOLAR',
+      colors:'ROSE PLUM LIME OLIVE PEACH AQUA CYAN SAGE RUST SAND TAUPE KHAKI OCHRE',
+      music:'HORN FIFE LYRE KAZOO TABLA BASS',
+      kitchen:'URN TIN STOVE SIEVE MIXER TOWEL',
+      trees:'LIME FIG BAY PLANE HOLLY ELDER BALSA EBONY',
+      ocean:'ORCA TUNA KRILL SEAL RAY CLAM SALT FOAM SURF SHORE BEACH PRAWN BOAT PIER DUNE GULL',
+      clothes:'BELT CAPE SARI KILT TOGA GOWN TUNIC PANTS SHAWL PARKA SUIT VEIL',
+    },
+  },
+  pl: {
+    tutorial:['Zwierzęta', 'KOT', 'LEW'],
+    names:{fruit:'Owoce', animals:'Zwierzęta', birds:'Ptaki', weather:'Pogoda', body:'Części ciała', space:'Na niebie', colors:'Kolory', music:'Instrumenty', kitchen:'Kuchnia', trees:'Drzewa', ocean:'Nad morzem', clothes:'Ubrania'},
+    words:{
+      fruit:'KIWI BANAN MANGO MELON ARBUZ ŚLIWA FIGA* PIGWA** GUAWA**',
+      animals:'KOT LEW JEŻ LIS KOŃ PIES KOZA MYSZ WILK SŁOŃ OWCA ZEBRA KROWA ZAJĄC PANDA MAŁPA ŁOŚ* BYK* BÓBR* DZIK* FOKA* KRET* LAMA* ŻUBR* JELEŃ* SARNA* KOALA* OSIOŁ* RYŚ** PUMA** WYDRA** HIENA** BAWÓŁ**',
+      birds:'PAW GĘŚ SOWA KURA MEWA WRONA SROKA ORZEŁ STRUŚ INDYK GOŁĄB KOS* EMU* KRUK* SOKÓŁ* SZPAK* GIL** CZYŻ** DROZD** DUDEK** ZIĘBA** KANIA**',
+      weather:'MGŁA MRÓZ UPAŁ ŚNIEG WIATR BURZA TĘCZA ULEWA GRAD* ROSA* SMOG* SZRON** BRYZA**',
+      body:'OKO NOS ZĄB UCHO NOGA RĘKA WŁOS DŁOŃ PALEC GŁOWA SERCE JĘZYK UDO* RAMIĘ* CZOŁO* PIĘTA* STOPA* SZYJA* BRODA* BARK** KARK** NERKA** WARGA** ŻEBRO** ŁYDKA**',
+      space:'MARS UFO DRON BALON OBŁOK TĘCZA WENUS* ZORZA* URAN* NOWA**',
+      colors:'RÓŻ BRĄZ BIEL CZERŃ ZŁOTO BEŻ* KREM* BORDO* MIEDŹ* LILA** OCHRA** KHAKI**',
+      music:'FLET BĘBEN HARFA DZWON RÓG* TUBA* GONG* BANJO* OBÓJ** LIRA** DUDY** CYTRA** KOTŁY**',
+      kitchen:'NÓŻ PIEC ZLEW ŁYŻKA MISKA KUBEK SŁOIK WOK* TACA* SITO* DZBAN* TARKA* DESKA* GAR** WAŁEK**',
+      trees:'DĄB BUK KLON LIPA SOSNA PALMA CEDR* TUJA* JODŁA* OLCHA* CIS** GRAB** WIĄZ** GŁÓG** JAWOR** HEBAN** OSIKA**',
+      ocean:'FALA RYBA KRAB MORZE PLAŻA REKIN WYSPA ŁÓDŹ PORT MOLO* RAFA* ORKA* PERŁA* KORAL* PIANA* BRZEG* ALGI** PRĄD** DORSZ** ŚLEDŹ**',
+      clothes:'BUT SZAL DRES PASEK BLUZA STRÓJ TOP* BERET* FUTRO* GETRY* FRAK** TOGA** KILT** PARKA**',
+    },
+    also:{
+      fruit:'',
+      animals:'ŻABA WĄŻ SZOP KUNA NORKA',
+      birds:'KOGUT',
+      weather:'ŻAR CHŁÓD SZADŹ LÓD',
+      body:'KOŚĆ SKÓRA PŁUCO PIERŚ PLECY USTA PACHA TWARZ',
+      space:'NIEBO PTAK',
+      colors:'RUDY MIĘTA SZARY BIAŁY ŻÓŁTY ZŁOTY',
+      music:'BAS SITAR KAZOO TABLA',
+      kitchen:'KUFEL KOSZ',
+      trees:'ŚLIWA BEZ',
+      ocean:'FOKA MEWA SÓL DNO',
+      clothes:'SARI BUTY KASK',
+    },
+  },
+  es: {
+    tutorial:['Cuerpo', 'OJO', 'PIE'],
+    names:{fruit:'Frutas', animals:'Animales', birds:'Aves', weather:'Clima', body:'Cuerpo', space:'En el cielo', colors:'Colores', music:'Instrumentos', kitchen:'Cocina', trees:'Árboles', ocean:'Mar y playa', clothes:'Ropa'},
+    words:{
+      fruit:'UVA PERA KIWI PIÑA COCO MANGO LIMON MELON FRESA HIGO* LIMA* MORA* OLIVA* DATIL** LICHI** CAQUI**',
+      animals:'OSO GATO LEON LOBO VACA TORO RATA MONO PERRO ZORRO CERDO RATON CABRA OVEJA TIGRE CEBRA PANDA BURRO PUMA* MULA* LLAMA* KOALA* ERIZO* YAK** ALCE** LINCE** HIENA**',
+      birds:'PATO BUHO LORO PAVO GANSO CISNE GALLO EMU* KIWI* GARZA* TUCAN* MIRLO** TORDO** GRAJO**',
+      weather:'SOL NUBE RAYO FRIO NIEVE CALOR SMOG* BRISA* ROCIO** BRUMA**',
+      body:'OJO PIE BOCA MANO DEDO PELO CARA NARIZ OREJA BRAZO UÑA* CODO* CEJA* PECHO* LABIO* NUCA** MUSLO** TALON**',
+      space:'SOL LUNA MARTE NUBE AVION GLOBO OVNI* DRON* VENUS* ASTRO* URANO** NOVA**',
+      colors:'ORO ROJO AZUL ROSA GRIS VERDE NEGRO CAFE* LILA* CREMA* PLATA* OCRE** CIAN** JADE** AMBAR** CORAL** MALVA**',
+      music:'ARPA SAXO BAJO PIANO TUBA* GONG* BANJO* GAITA* BOMBO* CAJON* OBOE** LAUD** LIRA** CHELO** VIOLA** CORNO** SITAR**',
+      kitchen:'OLLA TAZA VASO TAPA COPA PLATO JARRA HORNO BOL* WOK* MOLDE* TABLA* TARRO* CAZO** PINZA**',
+      trees:'PINO ROBLE ABETO PALMA OLIVO ARCE* CEDRO* SAUCE* ALAMO* NOGAL* OLMO** HAYA** TEJO** TILO** CEIBA** ALISO** EBANO**',
+      ocean:'MAR OLA PEZ FOCA ARENA PLAYA PULPO BARCO ORCA* ATUN* ALGA* CORAL* PERLA* MAREA* COSTA* ISLA* RAYA** MERO** BAHIA** OSTRA**',
+      clothes:'BOTA GORRO FALDA TRAJE BLUSA GORRA TOP* CHAL* CAPA* BATA* POLO* BOINA* TOGA** CINTO** PARKA** MANTO**',
+    },
+    also:{
+      fruit:'',
+      animals:'RANA SAPO ASNO FOCA',
+      birds:'POLLO ÑANDU',
+      weather:'HIELO GOTA',
+      body:'PIEL HUESO RIÑON VENA SENO',
+      space:'CIELO RAYO POLVO VACIO',
+      colors:'BEIS CAQUI',
+      music:'CAJA KAZOO',
+      kitchen:'PALA JARRO',
+      trees:'',
+      ocean:'FARO SAL',
+      clothes:'KILT SARI FAJA MEDIA CASCO',
+    },
+  },
+};
+const CATS_BY = {};
+for (const lang in LANGS){
+  const src = LANGS[lang];
+  CATS_BY[lang] = {};
+  for (const k of CAT_KEYS){
+    const tiers = {};
+    const words = src.words[k].split(' ').map(raw => { const w = raw.replace(/\*+$/, ''); tiers[w] = raw.length - w.length; return w; });
+    CATS_BY[lang][k] = {name:src.names[k], words, tiers, check:[...new Set([...words, ...(src.also[k] || '').split(' ').filter(Boolean)])]};
+  }
+}
+const CATS = CATS_BY.en;
+// The tutorial: move the first word's last letter onto its first two, then the second word's last letter onto its first two.
+function makeTutorial([category, a, b]){ return {category, words:[a, b], cap:3, tubes:[[a[0], a[1]], [b[0], b[1], a[2]], [b[2]]], solution:2}; }
+const TUTORIALS = {};
+for (const lang in LANGS) TUTORIALS[lang] = makeTutorial(LANGS[lang].tutorial);
+const TUTORIAL = TUTORIALS.en;
+
+// Level 1 is the tutorial; the rest are generated from these specs. "room" = free space beyond one full tube.
+// The curve adds one thing at a time: more words, then longer words, then less room.
+const SPECS = [
+  null,
+  {cat:'animals', n:2, min:3, max:3, room:2},
+  {cat:'kitchen', n:2, min:3, max:4, room:2},
+  {cat:'body',    n:3, min:3, max:3, room:2},
+  {cat:'fruit',   n:3, min:3, max:4, room:2},
+  {cat:'weather', n:3, min:3, max:4, room:1},
+  {cat:'clothes', n:3, min:4, max:4, room:1},
+  {cat:'birds',   n:3, min:3, max:5, room:1},
+  {cat:'colors',  n:4, min:3, max:4, room:1},
+  {cat:'ocean',   n:4, min:3, max:4, room:1},
+  {cat:'music',   n:3, min:4, max:5, room:1},
+  {cat:'space',   n:4, min:3, max:5, room:1},
+  {cat:'animals', n:4, min:4, max:5, room:1},
+  {cat:'trees',   n:4, min:3, max:5, room:1},
+  {cat:'clothes', n:5, min:3, max:4, room:1},
+  {cat:'kitchen', n:5, min:4, max:5, room:1},
+];
+
+function hashSeed(str){ let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function makeRng(seed){ return mulberry32(hashSeed(String(seed))); }
+function shuffle(arr, rng){ for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(rng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+const chOf = c => typeof c === 'string' ? c : c.ch;
+// Tubes are stored bottom→top and words read the same way: the first letter sits at the bottom,
+// so a word is built in reading order.
+function readTube(t){ let s = ''; for (let i = 0; i < t.length; i++) s += chOf(t[i]); return s; }
+const sig = w => w.split('').sort().join('');
+
+function letterCounts(s){ const c = {}; for (const ch of s) c[ch] = (c[ch] || 0) + 1; return c; }
+function canSpell(word, pool){ const c = {}; for (const ch of word){ c[ch] = (c[ch] || 0) + 1; if (c[ch] > (pool[ch] || 0)) return false; } return true; }
+// Theme words other than the answers that the level's letters could spell in one tube (cap = tube height).
+function strayWords(words, check, cap){
+  const pool = letterCounts(words.join(''));
+  return check.filter(d => d.length <= cap && !words.includes(d) && canSpell(d, pool));
+}
+
+// A random order where heavier words tend to come first (each word draws an exponential key scaled by its weight).
+function weightedOrder(list, weight, rng){
+  return list.map(w => [w, -Math.log(1 - rng()) / weight(w)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
+
+// Picks n answers whose letters, all together, can't spell any other word from the theme.
+// Common words are tried first more often, so they end up in levels more often.
+function pickWords(list, n, min, max, rng, check = list, weight = () => 1){
+  const candidates = list.filter(w => w.length >= min && w.length <= max);
+  for (let attempt = 0; attempt < 300; attempt++){
+    const out = [];
+    for (const w of weightedOrder(candidates, weight, rng)){
+      if (out.length === n) break;
+      // No anagrams, and no word that starts or ends another (building PEAR would finish PEA on the way).
+      if (out.some(o => sig(o) === sig(w) || o.startsWith(w) || w.startsWith(o) || o.endsWith(w) || w.endsWith(o))) continue;
+      if (strayWords([...out, w], check, max).length) continue;
+      out.push(w);
+    }
+    if (out.length === n) return out;
+  }
+  return null;
+}
+
+// Lock rule keeps at least two spare tubes: locked tubes never give their space back.
+function tubeCount(words, room, mode = 'clear'){
+  const cap = Math.max(...words.map(w => w.length));
+  const letters = words.reduce((s, w) => s + w.length, 0);
+  let T = words.length + (mode === 'lock' ? 2 : 1);
+  while (T * cap - letters - cap < room) T++;
+  return {T, cap};
+}
+
+// Share of letters already sitting in a correct run at the bottom of a tube (lower = better scrambled).
+function headStart(tubes, words){
+  let good = 0, total = 0;
+  for (const t of tubes){
+    total += t.length;
+    let best = 0;
+    for (const w of words){ let k = 0; while (k < t.length && k < w.length && t[k] === w[k]) k++; if (k > best) best = k; }
+    if (best >= 2) good += best;
+  }
+  return total ? good / total : 0;
+}
+
+// Clear rule, built backwards from the solved (empty) shelf, so every puzzle is solvable.
+// Each word is placed into an empty tube, then broken by one legal move, then shuffled with legal moves.
+// No intermediate state may contain a tube that already spells a word on the board.
+function tryGenerate(words, T, cap, rng, depth = 1){
+  const tubes = Array.from({length:T}, () => []);
+  const onBoard = new Set();
+  const path = [];
+  const isBad = () => { for (const t of tubes) if (t.length && onBoard.has(readTube(t))) return true; return false; };
+  const tryMove = (a, b) => {
+    if (a === b || !tubes[a].length || tubes[b].length >= cap) return false;
+    const c = tubes[a].pop(); tubes[b].push(c);
+    if (isBad()){ tubes[b].pop(); tubes[a].push(c); return false; }
+    path.push([a, b]); return true;
+  };
+  const allMoves = () => { const m = []; for (let a = 0; a < T; a++) if (tubes[a].length) for (let b = 0; b < T; b++) if (b !== a && tubes[b].length < cap) m.push([a, b]); return m; };
+  const randomMove = avoid => {
+    for (const [a, b] of shuffle(allMoves(), rng)){
+      if (avoid && a === avoid[1] && b === avoid[0]) continue;
+      if (tryMove(a, b)) return [a, b];
+    }
+    return null;
+  };
+  const order = shuffle(words.slice(), rng);
+  const total = words.reduce((s, w) => s + w.length, 0);
+  for (let wi = 0; wi < order.length; wi++){
+    const w = order[wi];
+    let guard = 0;
+    while (!tubes.some(t => t.length === 0)){
+      if (++guard > 80) return null;
+      const idx = shuffle([...Array(T).keys()].filter(i => tubes[i].length), rng).sort((x, y) => tubes[x].length - tubes[y].length);
+      const a = idx[0];
+      let moved = false;
+      for (const b of shuffle([...Array(T).keys()].filter(b => b !== a && tubes[b].length < cap), rng)){ if (tryMove(a, b)){ moved = true; break; } }
+      if (!moved && !randomMove()) return null;
+    }
+    const empties = [...Array(T).keys()].filter(i => tubes[i].length === 0);
+    const e = empties[Math.floor(rng() * empties.length)];
+    for (const ch of w) tubes[e].push(ch);
+    onBoard.add(w);
+    const opts = [];
+    for (let b = 0; b < T; b++) if (b !== e && tubes[b].length < cap) opts.push([e, b]);
+    if (tubes[e].length < cap) for (let c = 0; c < T; c++) if (c !== e && tubes[c].length) opts.push([c, e]);
+    let broke = false;
+    for (const [a, b] of shuffle(opts, rng)) if (tryMove(a, b)){ broke = true; break; }
+    if (!broke) return null;
+    const k = wi === order.length - 1 ? Math.round(6 + total * 2 * depth) : 1 + Math.floor(rng() * (1 + 3 * depth));
+    let last = null;
+    for (let i = 0; i < k; i++){ const m = randomMove(last); if (!m) break; last = m; }
+  }
+  return {tubes, path};
+}
+
+// Lock rule, built backwards: start with every word locked in its own tube, then unlock one word at a time,
+// break it with one legal move and shuffle the unlocked tubes. Locked tubes are never touched.
+function tryGenerateLocked(words, T, cap, rng, depth = 1){
+  const tubes = Array.from({length:T}, () => []);
+  const order = shuffle(words.slice(), rng);
+  const homes = shuffle([...Array(T).keys()], rng).slice(0, words.length);
+  const locked = new Set(homes);
+  order.forEach((w, k) => { for (const ch of w) tubes[homes[k]].push(ch); });
+  const onBoard = new Set();
+  const path = [];
+  const open = i => !locked.has(i);
+  const isBad = () => { for (let i = 0; i < T; i++) if (open(i) && tubes[i].length && onBoard.has(readTube(tubes[i]))) return true; return false; };
+  const tryMove = (a, b) => {
+    if (a === b || !open(a) || !open(b) || !tubes[a].length || tubes[b].length >= cap) return false;
+    const c = tubes[a].pop(); tubes[b].push(c);
+    if (isBad()){ tubes[b].pop(); tubes[a].push(c); return false; }
+    path.push([a, b]); return true;
+  };
+  const allMoves = () => { const m = []; for (let a = 0; a < T; a++) if (open(a) && tubes[a].length) for (let b = 0; b < T; b++) if (b !== a && open(b) && tubes[b].length < cap) m.push([a, b]); return m; };
+  const randomMove = avoid => {
+    for (const [a, b] of shuffle(allMoves(), rng)){
+      if (avoid && a === avoid[1] && b === avoid[0]) continue;
+      if (tryMove(a, b)) return [a, b];
+    }
+    return null;
+  };
+  const total = words.reduce((s, w) => s + w.length, 0);
+  for (let wi = 0; wi < order.length; wi++){
+    const e = homes[wi];
+    locked.delete(e); onBoard.add(order[wi]);
+    const opts = [];
+    for (let b = 0; b < T; b++) if (b !== e && open(b) && tubes[b].length < cap) opts.push([e, b]);
+    if (tubes[e].length < cap) for (let c = 0; c < T; c++) if (c !== e && open(c) && tubes[c].length) opts.push([c, e]);
+    let broke = false;
+    for (const [a, b] of shuffle(opts, rng)) if (tryMove(a, b)){ broke = true; break; }
+    if (!broke) return null;
+    const k = wi === order.length - 1 ? Math.round(6 + total * 2 * depth) : 1 + Math.floor(rng() * (1 + 3 * depth));
+    let last = null;
+    for (let i = 0; i < k; i++){ const m = randomMove(last); if (!m) break; last = m; }
+  }
+  return {tubes, path};
+}
+
+// depth 0–1: how thoroughly the shelf is shuffled. Early levels leave more letters near their places.
+function generate(words, T, cap, rng, mode = 'clear', depth = 1){
+  let fallback = null;
+  const maxHead = 0.55 - 0.3 * depth;
+  for (let attempt = 0; attempt < 400; attempt++){
+    const g = mode === 'lock' ? tryGenerateLocked(words, T, cap, rng, depth) : tryGenerate(words, T, cap, rng, depth);
+    if (!g) continue;
+    if (headStart(g.tubes, words) <= maxHead) return g;
+    fallback = fallback || g;
+  }
+  return fallback;
+}
+
+// Roughly how many moves a shelf needs: a narrow beam search that plays by the game's rules.
+// Scores a state by letters not yet sitting in a correct start of a remaining word.
+function estimateMoves(tubes, words, cap, mode, width = 60){
+  const lockRule = mode === 'lock';
+  const score = st => {
+    let c = st.rem.size;
+    st.tubes.forEach((t, i) => {
+      if (st.locked && st.locked.has(i)) return;
+      let best = 0;
+      for (const w of st.rem){ let k = 0; while (k < t.length && k < w.length && t[k] === w[k]) k++; if (k > best) best = k; }
+      c += (t.length - best) * 2;
+    });
+    return c;
+  };
+  const key = st => st.tubes.map(t => t.join('')).join('|') + '#' + (st.locked ? [...st.locked].sort().join(',') : '');
+  let beam = [{tubes:tubes.map(t => t.slice()), rem:new Set(words), locked:lockRule ? new Set() : null}];
+  const seen = new Set([key(beam[0])]);
+  for (let depth = 0; depth < 120; depth++){
+    const next = [];
+    for (const st of beam){
+      const T = st.tubes.length;
+      for (let a = 0; a < T; a++){
+        if ((st.locked && st.locked.has(a)) || !st.tubes[a].length) continue;
+        for (let b = 0; b < T; b++){
+          if (b === a || (st.locked && st.locked.has(b)) || st.tubes[b].length >= cap) continue;
+          const r = applyMove(st.tubes, st.rem, a, b, st.locked);
+          if (!r.remaining.size) return depth + 1;
+          const n = {tubes:r.tubes, rem:r.remaining, locked:r.locked};
+          const k = key(n);
+          if (seen.has(k)) continue;
+          seen.add(k); n.s = score(n); next.push(n);
+        }
+      }
+    }
+    if (!next.length) return 120;
+    next.sort((x, y) => x.s - y.s);
+    beam = next.slice(0, width);
+  }
+  return 120;
+}
+
+// If a language has too few words at the preferred lengths, widen to 3–5 letters before trying another category.
+// How likely a word is to be picked, by commonness: everyday · less common · rare.
+const COMMON_WEIGHT = 6, UNCOMMON_WEIGHT = 2;
+function buildPuzzle(seed, spec, mode = 'clear', lang = 'en', {exclude = [], rare = 0.5, depth = 1, target = null} = {}){
+  const cats = CATS_BY[lang];
+  const rng = makeRng(seed);
+  let cat = spec.cat;
+  for (let tries = 0; tries < 30; tries++){
+    const list = cats[cat].words.filter(w => !exclude.includes(w));
+    const tiers = cats[cat].tiers;
+    const weight = w => [COMMON_WEIGHT, UNCOMMON_WEIGHT, rare][tiers[w] || 0];
+    let words = pickWords(list, spec.n, spec.min, spec.max, rng, cats[cat].check, weight);
+    // Widen to 3–5 letters if the preferred lengths give no set, or (in early levels) only sets with rare words.
+    const rareIn = ws => ws ? ws.filter(w => tiers[w] === 2).length : Infinity;
+    if ((spec.min > 3 || spec.max < 5) && (!words || (rare < 0.3 && rareIn(words) > 0))){
+      for (let k = 0; k < 6 && rareIn(words) > 0; k++){
+        const wide = pickWords(list, spec.n, 3, 5, rng, cats[cat].check, weight);
+        if (wide && rareIn(wide) < rareIn(words)) words = wide;
+      }
+    }
+    if (words){
+      const {T, cap} = tubeCount(words, spec.room, mode);
+      let g = generate(words, T, cap, rng, mode, depth);
+      if (g && target){
+        // Keep the shelf whose move count lands closest to this level's target, so difficulty climbs evenly.
+        let bestGap = Math.abs(estimateMoves(g.tubes, words, cap, mode) - target);
+        for (let c = 0; c < 2 && bestGap > 1; c++){
+          const alt = generate(words, T, cap, rng, mode, depth);
+          if (!alt) continue;
+          const gap = Math.abs(estimateMoves(alt.tubes, words, cap, mode) - target);
+          if (gap < bestGap){ g = alt; bestGap = gap; }
+        }
+      }
+      if (g){
+        words.sort((a, b) => a.length - b.length || a.localeCompare(b));
+        return {category:cats[cat].name, catKey:cat, words, cap, tubes:g.tubes, solution:g.path.length, path:g.path, mode, lang};
+      }
+    }
+    cat = CAT_KEYS[Math.floor(rng() * CAT_KEYS.length)];
+  }
+  throw new Error('Could not build puzzle ' + seed);
+}
+function specFor(i){
+  if (i < SPECS.length) return SPECS[i];
+  const r = makeRng('spec-' + i);
+  return {cat:CAT_KEYS[Math.floor(r() * CAT_KEYS.length)], n:r() < 0.5 ? 4 : 5, min:3, max:5, room:1};
+}
+// English keeps its original seeds; other languages get their own. Both rules share a seed, so a level has the same words under either rule.
+const seedFor = (lang, s) => lang === 'en' ? s : `${lang}-${s}`;
+// Level 2 never reuses the tutorial's two words. Rare words are almost absent in levels 1–10 and appear a little more after that.
+const rareWeightFor = i => i < 10 ? 0.15 : 0.6;
+// Shuffle depth climbs evenly from level 2 to level 17, then stays at full.
+const depthFor = i => Math.min(1, Math.max(0, (i - 1) / 15));
+// Target move count: about 6 at level 2, rising evenly to about 20 at level 17, then holding there.
+const targetFor = i => Math.round(6 + 14 * Math.min(1, (i - 1) / 15));
+function levelPuzzle(i, mode = 'clear', lang = 'en'){
+  if (i === 0) return TUTORIALS[lang];
+  return buildPuzzle(seedFor(lang, 'level-' + i), specFor(i), mode, lang, {exclude:i === 1 ? TUTORIALS[lang].words : [], rare:rareWeightFor(i), depth:depthFor(i), target:targetFor(i)});
+}
+function dailyPuzzle(key, mode = 'clear', lang = 'en'){
+  const r = makeRng('daily-cat-' + key);
+  return buildPuzzle(seedFor(lang, 'daily-' + key), {cat:CAT_KEYS[Math.floor(r() * CAT_KEYS.length)], n:4, min:3, max:5, room:1}, mode, lang, {rare:0.4, depth:0.7, target:14});
+}
+
+// One move: lift the top tile of tube a, drop it on tube b. A tube that now spells a remaining word is done:
+// under the clear rule it empties; under the lock rule (pass the set of locked tubes) it keeps its letters and locks.
+function applyMove(tubes, remaining, a, b, locked = null){
+  const next = tubes.map(t => t.slice());
+  const rem = new Set(remaining);
+  const lock = locked ? new Set(locked) : null;
+  next[b].push(next[a].pop());
+  const done = [];
+  for (const i of [b, a]){
+    const t = next[i];
+    if (!t.length || (lock && lock.has(i))) continue;
+    const word = readTube(t);
+    if (rem.has(word)){ done.push({tube:i, word, tiles:t}); rem.delete(word); if (lock) lock.add(i); else next[i] = []; }
+  }
+  return {tubes:next, remaining:rem, done, locked:lock};
+}
+
+function dateKey(d = new Date()){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function dailyNumber(key){ const [y, m, d] = key.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 1)) / 864e5) + 1; }
+// ---------- CORE-END ----------
+
+/* ---------- Interface text ---------- */
+// Polish plural: 1 słowo · 2–4 słowa · 5+ słów (12–14 take the "many" form)
+const plf = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
+const T = {
+  en: {
+    locale:'en', tag:'Move letter tiles between tubes until every tube spells a hidden word.', fact1:'12 categories', fact2:'A new daily puzzle at midnight',
+    startTut:'Start the tutorial', playLevel:n => `Play level ${n}`, tutLine:'Two moves to learn the rules', nextUp:(c, s, m) => `Next up: ${c} · ${s} of ${m} stars so far`,
+    daily:n => `Daily #${n}`, dailyBody:'Four hidden words, the same for everyone today.', dailySolved:m => `Solved in ${m} ${m === 1 ? 'move' : 'moves'}. Come back tomorrow for the next one.`,
+    streak:n => `${n}-day streak`, noStreak:'Start a streak today', newIn:(h, m) => `New puzzle in ${h}h ${m}m`, solvedA:', solved',
+    allLevels:'All levels', howTo:'How to play', settings:'Settings', home:'Home', close:'Close',
+    levels:'Levels', starsOf:(a, b) => `${a} of ${b} stars`, chapter:(a, b) => `Levels ${a}–${b}`, play:'Play',
+    lvlLocked:n => `Level ${n}, locked`, lvlLockedTitle:'Solve the earlier levels first', lvlAria:(n, c, s, cur) => `Level ${n}, ${c}${cur ? ', next to play' : `, ${s} of 3 stars`}`,
+    level:n => `Level ${n}`, moves:n => `${n} ${n === 1 ? 'move' : 'moves'}`,
+    hidden:n => `${n} hidden words`, left:(l, n) => `${l} of ${n} words left`, allFound:n => `All ${n} words found`,
+    undo:'Undo', restart:'Restart', hint:'Hint', hintAria:n => `Hint, ${n} left`, controls:'Level controls',
+    backLevels:'Back to levels', backHome:'Back to home',
+    empty:'That tube is empty', full:'That tube is full', lockedIn:w => `${w} is locked in`,
+    tube:(i, n, reads, k, cap, up) => `Tube ${i} of ${n}, reads ${reads}, ${k} of ${cap} full${up ? ', top letter lifted' : ''}`, tubeLocked:(i, n, w) => `Tube ${i} of ${n}, locked, spells ${w}`, emptyTube:'empty',
+    coach1:l => `Tap the <b>middle tube</b> to lift the ${l}.`, coach2:w => `Now tap the <b>first tube</b> to finish ${w}. Words read from the bottom up.`,
+    coach3Lock:(w, l, a, b) => `${w} is <b>locked in</b>. Now drop the <b>${l}</b> on top of ${a} and ${b}.`, coach3Clear:(l, a, b) => `Nice. Now drop the <b>${l}</b> on top of ${a} and ${b}.`,
+    coachL2:'Words read from the bottom up, so <b>start each word in an empty tube</b>.',
+    coachL3Lock:'A finished word <b>locks its tube</b>, so keep a tube free. Undo is always free.', coachL3Clear:'Stuck? <b>Undo</b> is free, and a <b>hint</b> reveals one word.',
+    wordFound:w => `${w}, found`, wordHinted:w => `${w}, revealed by a hint`, wordHidden:n => `Hidden word, ${n} letters`,
+    gotIt:'You’ve got it', sorted:c => `${c} sorted`, starNote:'Solve a level without hints for three stars.', starsAria:n => `${n} of 3 stars`,
+    statMoves:'Moves', statBest:'Best', statHints:'Hints used', reward:'+1 hint for your next level',
+    copy:'Copy result', copied:'Copied', selectText:'Select the text above',
+    share:(n, c, easy, row, m) => `Stackword Daily #${n} · ${c}${easy ? ' (easy rule)' : ''}\n${row} in ${m} ${m === 1 ? 'move' : 'moves'}`,
+    language:'Language', languageNote:'Words and menus. Changing it restarts the level you’re on.',
+    lock:'Lock finished words', lockNote:'A finished word stays in its tube and locks it, so space gets tighter as you go. Turn off to clear finished words away instead, which is easier. Changes apply to the next level you start.',
+    sound:'Sound', soundNote:'Clicks and chimes while you play', haptics:'Vibration', hapticsNote:'A short buzz on each move, on phones that support it',
+    tut:'Tutorial', tutNote:'Play the two-move first level again', replay:'Replay',
+    reset:'Reset progress', resetText:'Reset all levels, stars, hints and your daily streak on this device? This can’t be undone.', keep:'Keep progress', resetGo:'Reset',
+    rule1:'<b>Tap a tube</b> to lift its top letter. Tap another tube to drop it there.',
+    rule2:'<b>Words read from the bottom up,</b> so a word’s first letter goes in first. Start each word in an empty tube.',
+    rule3Lock:'<b>A tube that spells a hidden word locks.</b> Its letters stay put and the tube is closed, so plan your space. Lock every word to finish.',
+    rule3Clear:'<b>A tube that spells a hidden word clears</b> and frees up its space. Clear every word to finish.',
+    gotItBtn:'Got it', leave:'Leave level',
+    playDaily:'Play today\u2019s puzzle',
+    lbTitle:'Today\u2019s leaderboard', lbOpen:n => n ? `Today\u2019s leaderboard \u00B7 ${n} ${n === 1 ? 'player' : 'players'}` : 'Today\u2019s leaderboard',
+    lbSub:(num, c, h, m) => `Daily #${num} \u00B7 ${c} \u00B7 fewest moves wins \u00B7 new board in ${h}h ${m}m`, lbYou:'You', lbSomeone:'Player',
+    lbHints:n => `${n} ${n === 1 ? 'hint' : 'hints'}`, lbEmpty:'No one has solved today\u2019s puzzle yet. Take first place.',
+    lbOff:'The leaderboard needs a signed-in claude.ai account, so it can\u2019t load here.', lbSlow:'Can\u2019t reach the leaderboard right now.',
+    lbReadOnly:'Your access to this page is view-only, so your score can\u2019t be added. You can still see the board.',
+    lbRank:(r, n) => `You\u2019re #${r} of ${n} today`, lbSame:'Ties go to fewer hints, then whoever finished first. Only players using the same language and rule share a board, because they get the same puzzle.',
+    sbLabel:n => n === 1 ? 'day streak' : 'day streak', sbRisk:h => `${h}h left \u2013 solve today\u2019s puzzle to keep it`, sbLive:'Done for today. See you tomorrow', sbNone:'Solve today\u2019s puzzle to start a streak',
+    sbBest:n => `Best ${n}`, sbAria:(n, sub, best) => `Daily streak: ${n} ${n === 1 ? 'day' : 'days'}. ${sub}. Best streak ${best}.`, streakNow:n => `${n}-day streak \u00B7 +1 hint`,
+    freezeAria:n => `${n} streak ${n === 1 ? 'freeze' : 'freezes'}`, freezeSaved:'A streak freeze saved your streak',
+    celTitle:n => n === 1 ? 'Streak started!' : `${n}-day streak!`, celSub:'Solve tomorrow\u2019s puzzle to keep it going.',
+    celMilestone:n => `${n} days in a row. That\u2019s a milestone.`, celFreeze:'You earned a streak freeze. If you miss a day, it keeps your streak alive.', celGo:'Continue',
+    dark:'Dark mode', darkNote:'Darker colors for playing at night', toDark:'Switch to dark mode', toLight:'Switch to light mode',
+  },
+  pl: {
+    locale:'pl-PL', tag:'Przesuwaj płytki z literami między probówkami, aż każda ułoży ukryte słowo.', fact1:'12 kategorii', fact2:'Nowa zagadka dnia o północy',
+    startTut:'Zacznij samouczek', playLevel:n => `Zagraj: poziom ${n}`, tutLine:'Dwa ruchy, by poznać zasady', nextUp:(c, s, m) => `Dalej: ${c} · ${s} z ${m} gwiazdek`,
+    daily:n => `Zagadka dnia #${n}`, dailyBody:'Cztery ukryte słowa, takie same dla wszystkich.', dailySolved:m => `Rozwiązana w ${m} ${plf(m, 'ruchu', 'ruchach', 'ruchach')}. Wróć jutro po kolejną.`,
+    streak:n => `Seria: ${n} ${plf(n, 'dzień', 'dni', 'dni')}`, noStreak:'Zacznij serię już dziś', newIn:(h, m) => `Nowa za ${h} godz. ${m} min`, solvedA:', rozwiązana',
+    allLevels:'Wszystkie poziomy', howTo:'Jak grać', settings:'Ustawienia', home:'Menu', close:'Zamknij',
+    levels:'Poziomy', starsOf:(a, b) => `${a} z ${b} gwiazdek`, chapter:(a, b) => `Poziomy ${a}–${b}`, play:'Graj',
+    lvlLocked:n => `Poziom ${n}, zablokowany`, lvlLockedTitle:'Najpierw ukończ wcześniejsze poziomy', lvlAria:(n, c, s, cur) => `Poziom ${n}, ${c}${cur ? ', następny do zagrania' : `, ${s} z 3 gwiazdek`}`,
+    level:n => `Poziom ${n}`, moves:n => `${n} ${plf(n, 'ruch', 'ruchy', 'ruchów')}`,
+    hidden:n => `${n} ${plf(n, 'ukryte słowo', 'ukryte słowa', 'ukrytych słów')}`, left:(l, n) => `Pozostało: ${l} z ${n}`, allFound:() => 'Wszystkie słowa znalezione',
+    undo:'Cofnij', restart:'Od nowa', hint:'Podpowiedź', hintAria:n => `Podpowiedź, zostało ${n}`, controls:'Sterowanie poziomem',
+    backLevels:'Wróć do poziomów', backHome:'Wróć do menu',
+    empty:'Ta probówka jest pusta', full:'Ta probówka jest pełna', lockedIn:w => `Słowo ${w} jest już zablokowane`,
+    tube:(i, n, reads, k, cap, up) => `Probówka ${i} z ${n}, czytana od dołu: ${reads}, zajęte ${k} z ${cap}${up ? ', górna litera podniesiona' : ''}`, tubeLocked:(i, n, w) => `Probówka ${i} z ${n}, zablokowana, słowo ${w}`, emptyTube:'pusta',
+    coach1:l => `Stuknij <b>środkową probówkę</b>, żeby podnieść ${l}.`, coach2:w => `Teraz stuknij <b>pierwszą probówkę</b>, by ułożyć ${w}. Słowa czyta się od dołu.`,
+    coach3Lock:(w, l, a, b) => `Słowo ${w} jest <b>zablokowane</b>. Teraz upuść <b>${l}</b> na ${a} i ${b}.`, coach3Clear:(l, a, b) => `Świetnie. Teraz upuść <b>${l}</b> na ${a} i ${b}.`,
+    coachL2:'Słowa czyta się od dołu, więc <b>każde słowo zaczynaj w pustej probówce</b>.',
+    coachL3Lock:'Ułożone słowo <b>blokuje probówkę</b>, więc zostaw jedną wolną. Cofanie jest zawsze darmowe.', coachL3Clear:'Brak pomysłu? <b>Cofanie</b> jest darmowe, a <b>podpowiedź</b> odsłania jedno słowo.',
+    wordFound:w => `${w}, znalezione`, wordHinted:w => `${w}, odsłonięte podpowiedzią`, wordHidden:n => `Ukryte słowo, liter: ${n}`,
+    gotIt:'Udało się!', sorted:() => 'Ułożone!', starNote:'Ukończ poziom bez podpowiedzi, by zdobyć trzy gwiazdki.', starsAria:n => `${n} z 3 gwiazdek`,
+    statMoves:'Ruchy', statBest:'Rekord', statHints:'Podpowiedzi', reward:'+1 podpowiedź na następny poziom',
+    copy:'Kopiuj wynik', copied:'Skopiowano', selectText:'Zaznacz tekst powyżej',
+    share:(n, c, easy, row, m) => `Stackword · Zagadka dnia #${n} · ${c}${easy ? ' (łatwe zasady)' : ''}\n${row} w ${m} ${plf(m, 'ruchu', 'ruchach', 'ruchach')}`,
+    language:'Język', languageNote:'Słowa i menu. Zmiana języka uruchamia bieżący poziom od nowa.',
+    lock:'Blokuj ułożone słowa', lockNote:'Ułożone słowo zostaje w probówce i ją blokuje, więc miejsca jest coraz mniej. Wyłącz, by ułożone słowa znikały – tak jest łatwiej. Zmiana działa od następnego poziomu.',
+    sound:'Dźwięk', soundNote:'Kliknięcia i dzwonki podczas gry', haptics:'Wibracje', hapticsNote:'Krótka wibracja przy każdym ruchu, na telefonach, które to obsługują',
+    tut:'Samouczek', tutNote:'Zagraj ponownie pierwszy, dwuruchowy poziom', replay:'Zagraj',
+    reset:'Wyczyść postęp', resetText:'Usunąć wszystkie poziomy, gwiazdki, podpowiedzi i serię zagadek dnia na tym urządzeniu? Tego nie da się cofnąć.', keep:'Zachowaj', resetGo:'Wyczyść',
+    rule1:'<b>Stuknij probówkę</b>, by podnieść jej górną literę. Stuknij inną, by tam ją upuścić.',
+    rule2:'<b>Słowa czyta się od dołu do góry,</b> więc pierwsza litera trafia na dno. Każde słowo zaczynaj w pustej probówce.',
+    rule3Lock:'<b>Probówka, która ułoży ukryte słowo, zostaje zablokowana.</b> Litery zostają na miejscu, więc planuj, gdzie zostawić wolne miejsce. Zablokuj wszystkie słowa, by wygrać.',
+    rule3Clear:'<b>Probówka, która ułoży ukryte słowo, opróżnia się</b> i zwalnia miejsce. Ułóż wszystkie słowa, by wygrać.',
+    gotItBtn:'Rozumiem', leave:'Opuść poziom',
+    playDaily:'Zagraj w zagadkę dnia',
+    lbTitle:'Ranking dnia', lbOpen:n => n ? `Ranking dnia \u00B7 ${n} ${plf(n, 'gracz', 'gracze', 'graczy')}` : 'Ranking dnia',
+    lbSub:(num, c, h, m) => `Zagadka dnia #${num} \u00B7 ${c} \u00B7 wygrywa najmniej ruchów \u00B7 nowy ranking za ${h} godz. ${m} min`, lbYou:'Ty', lbSomeone:'Gracz',
+    lbHints:n => `${n} ${plf(n, 'podpowiedź', 'podpowiedzi', 'podpowiedzi')}`, lbEmpty:'Nikt jeszcze nie rozwiązał dzisiejszej zagadki. Zajmij pierwsze miejsce!',
+    lbOff:'Ranking wymaga zalogowania na claude.ai, więc nie da się go tu wczytać.', lbSlow:'Nie można teraz połączyć się z rankingiem.',
+    lbReadOnly:'Masz dostęp do tej strony tylko do podglądu, więc Twój wynik nie zostanie dodany. Ranking nadal widzisz.',
+    lbRank:(r, n) => `Dziś jesteś na ${r}. miejscu z ${n}`, lbSame:'Przy remisie wygrywa mniej podpowiedzi, potem szybsze ukończenie. Wspólny ranking mają tylko gracze z tym samym językiem i zasadami, bo dostają tę samą zagadkę.',
+    sbLabel:n => plf(n, 'dzień z rzędu', 'dni z rzędu', 'dni z rzędu'), sbRisk:h => `Zostało ${h} godz. \u2013 rozwiąż zagadkę dnia, by nie stracić serii`, sbLive:'Na dziś gotowe. Do jutra', sbNone:'Rozwiąż dzisiejszą zagadkę, by zacząć serię',
+    sbBest:n => `Rekord ${n}`, sbAria:(n, sub, best) => `Seria zagadek dnia: ${n} ${plf(n, 'dzień', 'dni', 'dni')}. ${sub}. Rekord: ${best}.`, streakNow:n => `Seria: ${n} ${plf(n, 'dzień', 'dni', 'dni')} \u00B7 +1 podpowiedź`,
+    freezeAria:n => `Zamrożenia serii: ${n}`, freezeSaved:'Zamrożenie uratowało Twoją serię',
+    celTitle:n => n === 1 ? 'Seria rozpoczęta!' : `Seria: ${n} ${plf(n, 'dzień', 'dni', 'dni')}!`, celSub:'Rozwiąż jutrzejszą zagadkę, by ją utrzymać.',
+    celMilestone:n => `${n} ${plf(n, 'dzień', 'dni', 'dni')} z rzędu. To kamień milowy!`, celFreeze:'Zdobywasz zamrożenie serii. Jeśli opuścisz dzień, uratuje Twoją serię.', celGo:'Dalej',
+    dark:'Tryb ciemny', darkNote:'Ciemniejsze kolory do gry wieczorem', toDark:'Włącz tryb ciemny', toLight:'Włącz tryb jasny',
+  },
+  es: {
+    locale:'es-ES', tag:'Mueve las fichas de letras entre los tubos hasta que cada tubo forme una palabra oculta.', fact1:'12 categorías', fact2:'Un reto diario nuevo a medianoche',
+    startTut:'Empezar el tutorial', playLevel:n => `Jugar nivel ${n}`, tutLine:'Dos jugadas para aprender las reglas', nextUp:(c, s, m) => `Siguiente: ${c} · ${s} de ${m} estrellas`,
+    daily:n => `Reto diario #${n}`, dailyBody:'Cuatro palabras ocultas, las mismas para todos hoy.', dailySolved:m => `Resuelto en ${m} ${m === 1 ? 'jugada' : 'jugadas'}. Vuelve mañana para el siguiente.`,
+    streak:n => `Racha de ${n} ${n === 1 ? 'día' : 'días'}`, noStreak:'Empieza una racha hoy', newIn:(h, m) => `Nuevo reto en ${h} h ${m} min`, solvedA:', resuelto',
+    allLevels:'Todos los niveles', howTo:'Cómo jugar', settings:'Ajustes', home:'Inicio', close:'Cerrar',
+    levels:'Niveles', starsOf:(a, b) => `${a} de ${b} estrellas`, chapter:(a, b) => `Niveles ${a}–${b}`, play:'Jugar',
+    lvlLocked:n => `Nivel ${n}, bloqueado`, lvlLockedTitle:'Primero resuelve los niveles anteriores', lvlAria:(n, c, s, cur) => `Nivel ${n}, ${c}${cur ? ', el siguiente' : `, ${s} de 3 estrellas`}`,
+    level:n => `Nivel ${n}`, moves:n => `${n} ${n === 1 ? 'jugada' : 'jugadas'}`,
+    hidden:n => `${n} palabras ocultas`, left:(l, n) => l === 1 ? `Queda 1 de ${n}` : `Quedan ${l} de ${n}`, allFound:() => 'Todas las palabras encontradas',
+    undo:'Deshacer', restart:'Reiniciar', hint:'Pista', hintAria:n => `Pista, quedan ${n}`, controls:'Controles del nivel',
+    backLevels:'Volver a los niveles', backHome:'Volver al inicio',
+    empty:'Ese tubo está vacío', full:'Ese tubo está lleno', lockedIn:w => `La palabra ${w} ya está bloqueada`,
+    tube:(i, n, reads, k, cap, up) => `Tubo ${i} de ${n}, de abajo arriba: ${reads}, ${k} de ${cap} ocupados${up ? ', letra de arriba levantada' : ''}`, tubeLocked:(i, n, w) => `Tubo ${i} de ${n}, bloqueado, palabra ${w}`, emptyTube:'vacío',
+    coach1:l => `Toca el <b>tubo del medio</b> para levantar la ${l}.`, coach2:w => `Ahora toca el <b>primer tubo</b> para formar ${w}. Las palabras se leen de abajo arriba.`,
+    coach3Lock:(w, l, a, b) => `La palabra ${w} queda <b>bloqueada</b>. Ahora suelta la <b>${l}</b> sobre la ${a} y la ${b}.`, coach3Clear:(l, a, b) => `¡Bien! Ahora suelta la <b>${l}</b> sobre la ${a} y la ${b}.`,
+    coachL2:'Las palabras se leen de abajo arriba, así que <b>empieza cada palabra en un tubo vacío</b>.',
+    coachL3Lock:'Una palabra terminada <b>bloquea su tubo</b>, así que deja un tubo libre. Deshacer siempre es gratis.', coachL3Clear:'¿Sin ideas? <b>Deshacer</b> es gratis y una <b>pista</b> revela una palabra.',
+    wordFound:w => `${w}, encontrada`, wordHinted:w => `${w}, revelada con una pista`, wordHidden:n => `Palabra oculta, ${n} letras`,
+    gotIt:'¡Lo tienes!', sorted:() => '¡Completado!', starNote:'Resuelve un nivel sin pistas para ganar tres estrellas.', starsAria:n => `${n} de 3 estrellas`,
+    statMoves:'Jugadas', statBest:'Récord', statHints:'Pistas', reward:'+1 pista para el próximo nivel',
+    copy:'Copiar resultado', copied:'Copiado', selectText:'Selecciona el texto de arriba',
+    share:(n, c, easy, row, m) => `Stackword · Reto diario #${n} · ${c}${easy ? ' (reglas fáciles)' : ''}\n${row} en ${m} ${m === 1 ? 'jugada' : 'jugadas'}`,
+    language:'Idioma', languageNote:'Palabras y menús. Al cambiarlo se reinicia el nivel en el que estás.',
+    lock:'Bloquear palabras terminadas', lockNote:'Una palabra terminada se queda en su tubo y lo bloquea, así que cada vez hay menos espacio. Desactívalo para que las palabras terminadas desaparezcan, que es más fácil. El cambio se aplica desde el siguiente nivel.',
+    sound:'Sonido', soundNote:'Clics y campanitas mientras juegas', haptics:'Vibración', hapticsNote:'Una vibración corta en cada jugada, en los móviles que lo admiten',
+    tut:'Tutorial', tutNote:'Vuelve a jugar el primer nivel de dos jugadas', replay:'Jugar',
+    reset:'Borrar progreso', resetText:'¿Borrar todos los niveles, estrellas, pistas y tu racha diaria en este dispositivo? No se puede deshacer.', keep:'Conservar', resetGo:'Borrar',
+    rule1:'<b>Toca un tubo</b> para levantar su letra de arriba. Toca otro tubo para soltarla allí.',
+    rule2:'<b>Las palabras se leen de abajo arriba,</b> así que la primera letra va al fondo. Empieza cada palabra en un tubo vacío.',
+    rule3Lock:'<b>Un tubo que forma una palabra oculta se bloquea.</b> Sus letras se quedan y el tubo se cierra, así que planifica el espacio. Bloquea todas las palabras para terminar.',
+    rule3Clear:'<b>Un tubo que forma una palabra oculta se vacía</b> y libera su espacio. Forma todas las palabras para terminar.',
+    gotItBtn:'Entendido', leave:'Salir del nivel',
+    playDaily:'Jugar el reto de hoy',
+    lbTitle:'Clasificación de hoy', lbOpen:n => n ? `Clasificación de hoy \u00B7 ${n} ${n === 1 ? 'jugador' : 'jugadores'}` : 'Clasificación de hoy',
+    lbSub:(num, c, h, m) => `Reto diario #${num} \u00B7 ${c} \u00B7 gana quien use menos jugadas \u00B7 nueva clasificación en ${h} h ${m} min`, lbYou:'Tú', lbSomeone:'Jugador',
+    lbHints:n => `${n} ${n === 1 ? 'pista' : 'pistas'}`, lbEmpty:'Nadie ha resuelto el reto de hoy todavía. ¡Ocupa el primer puesto!',
+    lbOff:'La clasificación necesita una cuenta de claude.ai con sesión iniciada, así que no se puede cargar aquí.', lbSlow:'No se puede conectar con la clasificación ahora mismo.',
+    lbReadOnly:'Tu acceso a esta página es de solo lectura, así que tu resultado no se puede añadir. Aun así puedes ver la clasificación.',
+    lbRank:(r, n) => `Vas en el puesto ${r} de ${n} hoy`, lbSame:'En caso de empate gana quien usó menos pistas y luego quien terminó antes. Solo comparten clasificación quienes usan el mismo idioma y reglas, porque tienen el mismo reto.',
+    sbLabel:n => n === 1 ? 'día seguido' : 'días seguidos', sbRisk:h => `Quedan ${h} h \u2013 resuelve el reto de hoy para no perder la racha`, sbLive:'Listo por hoy. Hasta mañana', sbNone:'Resuelve el reto de hoy para empezar una racha',
+    sbBest:n => `Récord ${n}`, sbAria:(n, sub, best) => `Racha diaria: ${n} ${n === 1 ? 'día' : 'días'}. ${sub}. Récord: ${best}.`, streakNow:n => `Racha de ${n} ${n === 1 ? 'día' : 'días'} \u00B7 +1 pista`,
+    freezeAria:n => `Protectores de racha: ${n}`, freezeSaved:'Un protector salvó tu racha',
+    celTitle:n => n === 1 ? '¡Racha iniciada!' : `¡Racha de ${n} días!`, celSub:'Resuelve el reto de mañana para mantenerla.',
+    celMilestone:n => `${n} días seguidos. ¡Todo un hito!`, celFreeze:'Ganaste un protector de racha. Si te saltas un día, mantiene tu racha.', celGo:'Continuar',
+    dark:'Modo oscuro', darkNote:'Colores oscuros para jugar de noche', toDark:'Cambiar a modo oscuro', toLight:'Cambiar a modo claro',
+  },
+};
+
+(() => {
+const $ = s => document.getElementById(s);
+const app = $('app'), shelf = $('shelf'), tilesLayer = $('tiles');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = ms => new Promise(r => setTimeout(r, reduceMotion.matches ? Math.min(ms, 60) : ms));
+const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.4l-6 3.3 1.3-6.6-4.9-4.6 6.7-.8z"/></svg>';
+const LOCK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const starsHtml = n => [0, 1, 2].map(k => STAR.replace('class="star"', `class="star${k < n ? ' on' : ''}" style="--k:${k}"`)).join('');
+
+/* ---------- Saved progress (this device only) ---------- */
+const STORE_KEY = 'stackword.v1';
+const guessLang = () => { const l = (navigator.language || 'en').toLowerCase(); return l.startsWith('pl') ? 'pl' : l.startsWith('es') ? 'es' : 'en'; };
+const fresh = () => ({level:0, daily:{}, muted:false, haptics:true, hints:3, stars:{}, best:{}, mode:'lock', lang:guessLang()});
+let store = fresh();
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) store = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+if (!T[store.lang]) store.lang = 'en';
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} };
+let t = T[store.lang];
+
+/* ---------- Sound and vibration ---------- */
+let actx = null;
+function tone(freq, dur, type = 'triangle', vol = .07, when = 0){
+  if (store.muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const at = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+    o.connect(g).connect(actx.destination); o.start(at); o.stop(at + dur + .03);
+  } catch (e) {}
+}
+const sfx = {
+  lift: () => tone(700, .07, 'triangle', .05),
+  drop: () => { tone(420, .08, 'triangle', .07); tone(300, .06, 'sine', .04, .02); },
+  bump: () => tone(150, .14, 'square', .03),
+  clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'triangle', .06, i * .07)),
+  lock: () => { tone(170, .14, 'sine', .09); [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'triangle', .05, .07 + i * .07)); },
+  deal: n => { for (let i = 0; i < Math.min(n, 8); i++) tone(520 + i * 40, .05, 'triangle', .025, i * .05); },
+  reveal: () => [392, 523].forEach((f, i) => tone(f, .22, 'sine', .045, i * .09)),
+  hint: () => [880, 1175].forEach((f, i) => tone(f, .12, 'sine', .05, i * .06)),
+  win: () => [523, 659, 784].forEach(f => tone(f, .7, 'sine', .05, .05)),
+};
+const buzz = p => { if (!store.haptics) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* ---------- State ---------- */
+let view = 'home', game = null, L = {s:40}, nextId = 1, returnTo = 'home';
+const tileEls = new Map();
+const catCache = new Map();
+const levelCategory = i => i === 0 ? TUTORIALS[store.lang].category : CATS_BY[store.lang][specFor(i).cat].name;
+
+/* ---------- Static text ---------- */
+/* ---------- Light / dark ---------- */
+// The player's choice is saved and set on the page root; with no choice yet, the page follows the device or viewer.
+const sysDark = matchMedia('(prefers-color-scheme: dark)');
+const MOON = '<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const SUN = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const isDark = () => (document.documentElement.dataset.theme || (sysDark.matches ? 'dark' : 'light')) === 'dark';
+function renderTheme(){
+  const dark = isDark();
+  $('btnTheme').innerHTML = dark ? SUN : MOON;
+  $('btnTheme').setAttribute('aria-label', dark ? t.toLight : t.toDark);
+  $('swDark').setAttribute('aria-checked', String(dark));
+}
+function applyTheme(){ if (store.theme) document.documentElement.dataset.theme = store.theme; renderTheme(); }
+function toggleTheme(){ store.theme = isDark() ? 'light' : 'dark'; save(); applyTheme(); sfx.lift(); }
+sysDark.addEventListener('change', renderTheme);
+
+function applyStatic(){
+  document.documentElement.lang = store.lang;
+  const set = (id, v) => { $(id).textContent = v; };
+  const html = (id, v) => { $(id).innerHTML = v; };
+  set('tTag', t.tag); set('tFact1', t.fact1); set('tFact2', t.fact2);
+  set('btnLevels', t.allLevels); set('btnHow', t.howTo);
+  $('btnSettingsHome').setAttribute('aria-label', t.settings); $('btnSettingsGame').setAttribute('aria-label', t.settings);
+  set('levelsTitle', t.levels); $('btnLevelsBack').setAttribute('aria-label', t.backHome);
+  set('tUndo', t.undo); set('tRestart', t.restart); set('tHint', t.hint); $('thumb').setAttribute('aria-label', t.controls);
+  set('sLblMoves', t.statMoves); set('sLblBest', t.statBest); set('sLblHints', t.statHints);
+  set('setTitle', t.settings); $('setClose').setAttribute('aria-label', t.close);
+  set('tLang', t.language); set('tLangNote', t.languageNote);
+  set('tLock', t.lock); set('tLockNote', t.lockNote);
+  set('tSound', t.sound); set('tSoundNote', t.soundNote);
+  set('tHaptics', t.haptics); set('tHapticsNote', t.hapticsNote);
+  set('tTut', t.tut); set('tTutNote', t.tutNote); set('btnReplayTut', t.replay);
+  set('btnReset', t.reset); set('tResetText', t.resetText); set('resetCancel', t.keep); set('resetGo', t.resetGo);
+  set('howTitle', t.howTo); $('howClose').setAttribute('aria-label', t.close);
+  html('tRule1', t.rule1); html('tRule2', t.rule2); set('howDone', t.gotItBtn);
+  set('tDark', t.dark); set('tDarkNote', t.darkNote); renderTheme();
+}
+
+let toastTimer = 0;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg; el.hidden = false;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 1700);
+}
+
+function show(v){
+  $('toast').hidden = true;
+  if (v !== 'game'){ $('intro').hidden = true; $('gTheme').classList.remove('pending'); tilesLayer.style.opacity = ''; }
+  view = v; app.dataset.view = v;
+  for (const id of ['home', 'levels', 'game']) $(id).hidden = id !== v;
+  if (v !== 'game'){ clearTiles(); game = null; }
+  if (v === 'home') renderHome();
+  if (v === 'levels') renderLevels();
+}
+
+/* ---------- Home ---------- */
+const totalStars = () => Object.values(store.stars).reduce((s, n) => s + n, 0);
+// Streak = solved days in an unbroken chain back from today (or yesterday, if today isn't solved yet).
+// A frozen day keeps the chain unbroken but doesn't add to the count.
+const isFrozen = k => !!(store.frozen && store.frozen[k]);
+function streak(){
+  const d = new Date(); let n = 0;
+  if (!store.daily[dateKey(d)]) d.setDate(d.getDate() - 1);
+  while (store.daily[dateKey(d)] || isFrozen(dateKey(d))){ if (store.daily[dateKey(d)]) n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+// If days were missed since the last solve, spend saved freezes to cover them (only if there are enough for the whole gap).
+function applyFreezes(){
+  if (!store.freezes) return false;
+  store.frozen = store.frozen || {};
+  const gap = [], d = new Date(); d.setDate(d.getDate() - 1);
+  for (let i = 0; i < 30; i++){ const k = dateKey(d); if (store.daily[k] || store.frozen[k]) break; gap.push(k); d.setDate(d.getDate() - 1); }
+  const before = dateKey(d);
+  if (!gap.length || gap.length > store.freezes || !(store.daily[before] || store.frozen[before])) return false;
+  gap.forEach(k => { store.frozen[k] = true; });
+  store.freezes -= gap.length; save();
+  return true;
+}
+const FREEZE_MAX = 2, FREEZE_EVERY = 5, MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
+function countdown(){
+  const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0);
+  const mins = Math.max(0, Math.ceil((next - now) / 60000));
+  return t.newIn(Math.floor(mins / 60), mins % 60);
+}
+// Longest streak ever (frozen days bridge a run without adding to it).
+function bestStreak(){
+  const days = [...new Set([...Object.keys(store.daily), ...Object.keys(store.frozen || {})])].sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of days){
+    const [y, m, d] = k.split('-').map(Number);
+    const day = Date.UTC(y, m - 1, d) / 864e5, solved = store.daily[k] ? 1 : 0;
+    run = prev !== null && day - prev === 1 ? run + solved : solved;
+    best = Math.max(best, run); prev = day;
+  }
+  return best;
+}
+function fillWeek(week, animateToday){
+  week.innerHTML = '';
+  for (let k = 6; k >= 0; k--){
+    const d = new Date(); d.setDate(d.getDate() - k);
+    const key = dateKey(d), el = document.createElement('span');
+    el.className = 'sb-day' + (store.daily[key] ? ' done' : isFrozen(key) ? ' frozen' : '') + (k === 0 ? ' today' : '');
+    el.innerHTML = `<span class="sb-dot"></span>${d.toLocaleDateString(t.locale, {weekday:'narrow'})}`;
+    week.appendChild(el);
+  }
+}
+function hoursLeft(){ const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0); return Math.max(1, Math.ceil((next - now) / 36e5)); }
+function renderStreak(){
+  const n = streak(), today = !!store.daily[dateKey()], best = Math.max(bestStreak(), n);
+  const bar = $('streakBar');
+  bar.classList.toggle('live', today);                // flame lights up only once today's puzzle is solved
+  bar.classList.toggle('risk', !today && n > 0);
+  $('sbNum').textContent = n;
+  $('sbLabel').textContent = t.sbLabel(n);
+  const sub = today ? t.sbLive : n > 0 ? t.sbRisk(hoursLeft()) : t.sbNone;
+  $('sbSub').textContent = sub;
+  $('sbBest').textContent = best > 0 ? t.sbBest(best) : '';
+  const fz = store.freezes || 0;
+  $('sbFreeze').hidden = !fz; $('sbFreezeN').textContent = fz; $('sbFreeze').setAttribute('aria-label', t.freezeAria(fz));
+  fillWeek($('sbWeek'));
+  bar.setAttribute('aria-label', t.sbAria(n, sub, best) + (fz ? ` ${t.freezeAria(fz)}.` : ''));
+}
+
+// Full-screen moment after the first daily solve of the day: the number ticks up and today's dot fills in.
+function celebrate(n, earnedFreeze){
+  return new Promise(resolve => {
+    const box = $('celebrate');
+    $('celNum').textContent = Math.max(0, n - 1); $('celNum').classList.remove('pop');
+    $('celTitle').textContent = t.celTitle(n);
+    $('celSub').textContent = MILESTONES.includes(n) ? t.celMilestone(n) : t.celSub;
+    const bonus = $('celBonus'); bonus.hidden = !earnedFreeze; bonus.textContent = t.celFreeze;
+    fillWeek($('celWeek'));
+    $('celGo').textContent = t.celGo;
+    box.hidden = false; $('celGo').focus({preventScroll:true});
+    setTimeout(() => { $('celNum').textContent = n; $('celNum').classList.add('pop'); sfx.clear(); buzz([15, 40, 15]); }, reduceMotion.matches ? 0 : 750);
+    $('celGo').onclick = () => { box.hidden = true; resolve(); };
+  });
+}
+
+function renderHome(){
+  subscribeBoard(); renderBoardBits();
+  if (applyFreezes()) setTimeout(() => toast(t.freezeSaved), 400);
+  renderStreak();
+  const lv = store.level;
+  $('btnPlay').textContent = lv === 0 ? t.startTut : t.playLevel(lv + 1);
+  // New players start with the tutorial; after that, today's puzzle leads until it is solved.
+  const dailyFirst = lv > 0 && !store.daily[dateKey()];
+  const main = $('playWrap').parentNode;
+  if (dailyFirst) main.insertBefore($('dailyWrap'), $('playWrap')); else main.insertBefore($('playWrap'), $('dailyWrap'));
+  main.classList.toggle('daily-first', dailyFirst);
+  $('btnDaily').classList.toggle('hero', dailyFirst);
+  $('btnPlay').className = 'btn ' + (dailyFirst ? 'ghost' : 'primary');
+  $('dcGo').textContent = t.playDaily;
+  $('progressLine').textContent = lv === 0 ? t.tutLine : t.nextUp(levelCategory(lv), totalStars(), lv * 3);
+  const key = dateKey(), solved = store.daily[key], s = streak();
+  $('dcTitle').textContent = t.daily(dailyNumber(key));
+  $('dcDate').textContent = new Date().toLocaleDateString(t.locale, {weekday:'short', month:'short', day:'numeric'});
+  $('dcBody').textContent = solved ? t.dailySolved(solved.moves) : t.dailyBody;
+  $('dcStreak').textContent = s ? t.streak(s) : t.noStreak;
+  $('dcCount').textContent = countdown();
+  $('btnDaily').setAttribute('aria-label', `${t.daily(dailyNumber(key))}${solved ? t.solvedA : ''}. ${s ? t.streak(s) + '. ' : ''}${countdown()}`);
+}
+setInterval(() => { if (view === 'home') $('dcCount').textContent = countdown(); }, 30000);
+setTimeout(() => $('heroShelf').classList.add('rest'), 2000);
+
+/* ---------- Levels ---------- */
+function renderLevels(){
+  const upto = Math.max(20, Math.ceil((store.level + 6) / 10) * 10);
+  const wrap = $('levelsScroll');
+  wrap.innerHTML = '';
+  $('levelsSub').textContent = t.starsOf(totalStars(), upto * 3);
+  for (let c = 0; c < upto / 10; c++){
+    const chapter = document.createElement('section');
+    chapter.className = 'chapter';
+    const from = c * 10, to = from + 10;
+    const earned = Array.from({length:10}, (_, k) => store.stars[from + k] || 0).reduce((a, b) => a + b, 0);
+    chapter.innerHTML = `<div class="chapter-head"><h2 class="eyebrow" style="margin:0">${t.chapter(from + 1, to)}</h2><span>${t.starsOf(earned, 30)}</span></div>`;
+    for (let r = 0; r < 2; r++){
+      const row = document.createElement('div'); row.className = 'shelf-row';
+      for (let k = 0; k < 5; k++){
+        const i = from + r * 5 + k;
+        const b = document.createElement('button');
+        const locked = i > store.level, current = i === store.level, stars = store.stars[i] || 0;
+        b.className = 'lvl' + (current ? ' current' : '');
+        b.disabled = locked;
+        const cat = locked ? '' : levelCategory(i);
+        b.innerHTML = `<span class="face">${locked ? LOCK : i + 1}</span><span class="stars" aria-hidden="true">${starsHtml(locked ? 0 : stars)}</span><span class="cat">${current ? t.play : cat || ' '}</span>`;
+        b.setAttribute('aria-label', locked ? t.lvlLocked(i + 1) : t.lvlAria(i + 1, cat, stars, current));
+        b.title = locked ? t.lvlLockedTitle : cat;
+        if (!locked) b.addEventListener('click', () => { returnTo = 'levels'; startGame({index:i}); });
+        row.appendChild(b);
+      }
+      chapter.appendChild(row);
+    }
+    wrap.appendChild(chapter);
+  }
+  const cur = wrap.querySelector('.lvl.current');
+  if (cur) requestAnimationFrame(() => cur.scrollIntoView({block:'center'}));
+}
+
+/* ---------- Game ---------- */
+function introText(index, daily){
+  const key = dateKey();
+  if (daily){
+    const r = makeRng('daily-cat-' + key);
+    return {eyebrow:t.daily(dailyNumber(key)), theme:CATS_BY[store.lang][CAT_KEYS[Math.floor(r() * CAT_KEYS.length)]].name, count:4};
+  }
+  return {eyebrow:t.level(index + 1), theme:levelCategory(index), count:index === 0 ? 2 : specFor(index).n};
+}
+let pendingStart = 0;
+function startGame(opts = {}){
+  if (opts.restore || opts.ready) return buildGame(opts);
+  // The theme appears the moment the player taps; the shelf is built behind it on the next frame.
+  const x = introText(opts.index || 0, !!opts.daily);
+  $('introEyebrow').textContent = x.eyebrow; $('introTheme').textContent = x.theme; $('introSub').textContent = t.hidden(x.count);
+  const th = $('introTheme'); th.style.transition = 'none'; th.style.transform = '';
+  $('intro').classList.remove('out'); $('intro').hidden = false;
+  const token = ++pendingStart;
+  // A short timer (not requestAnimationFrame, which pauses in background tabs) lets the reveal paint before the build.
+  setTimeout(() => { if (token === pendingStart) buildGame({...opts, ready:true}); }, 40);
+}
+function buildGame({index = 0, daily = false, restore = null} = {}){
+  const key = dateKey();
+  const mode = (restore && restore.mode) || store.mode;
+  const lang = (restore && restore.lang) || store.lang;
+  const p = daily ? dailyPuzzle(key, mode, lang) : levelPuzzle(index, mode, lang);
+  const initial = p.tubes.map(tb => tb.map(ch => ({id:nextId++, ch})));
+  const g = {
+    index, daily, key, mode, lang, category:p.category, words:p.words, cap:p.cap, initial,
+    tubes:initial.map(tb => tb.slice()), remaining:new Set(p.words), shown:new Set(), hinted:new Set(), locked:new Set(),
+    moves:0, hints:0, history:[], sel:null, busy:false, ghosts:[],
+  };
+  if (restore){
+    g.tubes = restore.tubes.map(tb => tb.map(ch => ({id:nextId++, ch})));
+    g.locked = new Set(restore.locked || []);
+    g.remaining = new Set(restore.remaining);
+    g.shown = new Set(p.words.filter(w => !g.remaining.has(w)));
+    g.hinted = new Set(restore.hinted || []);
+    g.moves = restore.moves || 0; g.hints = restore.hints || 0;
+  }
+  show('game');
+  game = g;
+  $('gTitle').textContent = daily ? t.daily(dailyNumber(key)) : t.level(index + 1);
+  $('btnGameBack').setAttribute('aria-label', returnTo === 'levels' ? t.backLevels : t.backHome);
+  renderRack(); updateHud(); layout();
+  if (!restore){
+    g.busy = true;
+    runIntro(g).then(() => { if (g !== game) return; g.busy = false; dealIn(); });
+  }
+}
+
+// Level start: the theme appears large in the middle of the screen, then shrinks up into its place above the word slots.
+async function runIntro(g){
+  const intro = $('intro'), th = $('introTheme'), target = $('gTheme');
+  $('introEyebrow').textContent = g.daily ? t.daily(dailyNumber(g.key)) : t.level(g.index + 1);
+  th.textContent = g.category;
+  $('introSub').textContent = t.hidden(g.words.length);
+  target.classList.add('pending');
+  tilesLayer.style.opacity = '0';
+  th.style.transition = 'none'; th.style.transform = ''; void th.offsetWidth; th.style.transition = '';
+  intro.classList.remove('out'); intro.hidden = false;
+  sfx.reveal();
+  let skip = false;
+  const onSkip = () => { skip = true; };
+  intro.addEventListener('click', onSkip, {once:true});
+  for (let i = 0; i < 15 && !skip; i++) await wait(100);
+  intro.removeEventListener('click', onSkip);
+  if (g !== game){ intro.hidden = true; return; }
+  const from = th.getBoundingClientRect(), to = target.getBoundingClientRect();
+  const scale = to.height / from.height;
+  const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+  intro.classList.add('out');
+  th.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+  await wait(500);
+  intro.hidden = true; intro.classList.remove('out');
+  th.style.transition = 'none'; th.style.transform = '';
+  target.classList.remove('pending');
+  tilesLayer.style.opacity = '';
+}
+
+// Then the tiles drop into their tubes from above, bottom tile first, one tube after another.
+let pendingLayout = false;
+function dealIn(){
+  if (reduceMotion.matches) return;
+  const g = game, els = [];
+  g.tubes.forEach((tb, i) => tb.forEach((tile, j) => { const el = tileEls.get(tile.id); if (el) els.push({el, delay:i * 55 + j * 35}); }));
+  if (!els.length) return;
+  g.busy = true; g.dealing = true;
+  for (const {el} of els){ el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = `translate3d(${el._x}px, ${el._y - L.s * 1.6}px, 0)`; }
+  void tilesLayer.offsetWidth;
+  for (const {el, delay} of els){ el.style.transition = ''; el.style.transitionDelay = delay + 'ms'; el.style.opacity = ''; el.style.transform = `translate3d(${el._x}px, ${el._y}px, 0)`; }
+  sfx.deal(els.length);
+  const last = Math.max(...els.map(e => e.delay));
+  setTimeout(() => {
+    for (const {el} of els) el.style.transitionDelay = '';
+    if (g !== game) return;
+    g.busy = false; g.dealing = false;
+    if (pendingLayout){ pendingLayout = false; layout(); }
+  }, last + 280);
+}
+
+function renderRack(popWord){
+  const total = game.words.reduce((s, w) => s + w.length, 0);
+  const slots = $('gSlots');
+  slots.style.setProperty('--b', (total <= 12 ? 28 : total <= 18 ? 25 : 22) + 'px');
+  slots.innerHTML = '';
+  for (const w of game.words){
+    const el = document.createElement('div');
+    const found = game.shown.has(w), hinted = !found && game.hinted.has(w);
+    el.className = 'word' + (found ? ' found' : '') + (hinted ? ' hinted' : '') + (popWord === w ? ' pop' : '');
+    el.dataset.w = w;
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', found ? t.wordFound(w) : hinted ? t.wordHinted(w) : t.wordHidden(w.length));
+    [...w].forEach((c, k) => { const b = document.createElement('span'); b.className = 'box'; b.style.setProperty('--k', k); b.textContent = c; el.appendChild(b); });
+    slots.appendChild(el);
+  }
+  $('gTheme').textContent = game.category;
+  const left = game.words.length - game.shown.size;
+  $('gCat').textContent = left === game.words.length ? t.hidden(left) : left === 0 ? t.allFound(game.words.length) : t.left(left, game.words.length);
+  renderCoach();
+}
+
+function renderCoach(){
+  let c = '';
+  const lock = game.mode === 'lock';
+  if (!game.daily && game.index === 0){
+    const [a, b] = game.words.length === 2 && game.words[0] === TUTORIALS[game.lang].words[0] ? game.words : TUTORIALS[game.lang].words;
+    if (game.remaining.has(a)) c = game.sel === 1 ? t.coach2(a) : t.coach1(a[2]);
+    else if (game.remaining.has(b)) c = lock ? t.coach3Lock(a, b[2], b[0], b[1]) : t.coach3Clear(b[2], b[0], b[1]);
+  } else if (!game.daily && game.index === 1){
+    c = t.coachL2;
+  } else if (!game.daily && game.index === 2){
+    c = lock ? t.coachL3Lock : t.coachL3Clear;
+  }
+  $('gCoach').innerHTML = c;
+  $('gCoach').hidden = !c;
+}
+
+function updateHud(){
+  $('gMoves').textContent = t.moves(game.moves);
+  $('btnUndo').disabled = !game.history.length;
+  const canHint = game.words.some(w => game.remaining.has(w) && !game.hinted.has(w));
+  $('btnHint').disabled = !canHint || store.hints <= 0;
+  $('hintBadge').textContent = store.hints;
+  $('btnHint').setAttribute('aria-label', t.hintAria(store.hints));
+}
+
+/* ---------- Shelf layout ---------- */
+function fit(W, H, n, cap){
+  let best = null;
+  for (const r of [1, 2]){
+    if (r === 2 && n < 4) continue;
+    const per = Math.ceil(n / r);
+    for (let s = 62; s >= 18; s--){
+      const px = Math.round(s * .1 + 2), py = Math.round(s * .1 + 3), g = Math.round(s * .1);
+      const cg = Math.max(7, Math.round(s * .2)), lz = s + 10;
+      const w = per * (s + 2 * px + 4 + cg);
+      const rowH = lz + cap * s + (cap - 1) * g + 2 * py + 4;
+      const h = r * rowH + (r - 1) * 14;
+      if (w <= W && h <= H){ if (!best || s > best.s + 2) best = {s, px, py, g, cg, lz, r, per}; break; }
+    }
+  }
+  return best || {s:18, px:4, py:5, g:2, cg:7, lz:28, r:2, per:Math.ceil(n / 2)};
+}
+
+function layout(){
+  if (!game || view !== 'game') return;
+  shelf.innerHTML = '';
+  const W = shelf.clientWidth, H = shelf.clientHeight - 6;
+  L = fit(W, H, game.tubes.length, game.cap);
+  const st = app.style;
+  st.setProperty('--s', L.s + 'px'); st.setProperty('--px', L.px + 'px'); st.setProperty('--py', L.py + 'px');
+  st.setProperty('--g', L.g + 'px'); st.setProperty('--cg', L.cg + 'px'); st.setProperty('--lz', L.lz + 'px');
+  st.setProperty('--cap', game.cap);
+  st.setProperty('--rb', Math.max(L.s * .22, L.s * .5 - 2 - L.px) + 'px');
+  let i = 0;
+  for (let r = 0; r < L.r; r++){
+    const row = document.createElement('div'); row.className = 'row';
+    for (let c = 0; c < L.per && i < game.tubes.length; c++, i++){
+      const b = document.createElement('button');
+      b.className = 'tube'; b.dataset.i = i;
+      let marks = '';
+      for (let j = 0; j < game.cap; j++) marks += `<span class="mark" style="--j:${j}"></span>`;
+      b.innerHTML = `<span class="lz"></span><span class="glass">${marks}</span>`;
+      b.addEventListener('click', () => tapTube(+b.dataset.i));
+      row.appendChild(b);
+    }
+    shelf.appendChild(row);
+  }
+  updateTubes();
+  positionTiles(true);
+}
+
+// While a letter is lifted, a tube that is full or locked can't take it.
+const isBlocked = i => game.sel !== null && game.sel !== i && (game.locked.has(i) || game.tubes[i].length >= game.cap);
+function updateTubes(){
+  shelf.querySelectorAll('.tube').forEach(b => {
+    const i = +b.dataset.i, tb = game.tubes[i], locked = game.locked.has(i);
+    b.classList.toggle('sel', game.sel === i);
+    b.classList.toggle('locked', locked);
+    b.classList.toggle('blocked', isBlocked(i));
+    b.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    const reads = tb.length ? readTube(tb).split('').join(' ') : t.emptyTube;
+    b.setAttribute('aria-label', locked ? t.tubeLocked(i + 1, game.tubes.length, readTube(tb)) : t.tube(i + 1, game.tubes.length, reads, tb.length, game.cap, game.sel === i));
+    b.setAttribute('aria-pressed', game.sel === i ? 'true' : 'false');
+  });
+}
+
+/* ---------- Floating tiles ---------- */
+function clearTiles(){ tilesLayer.innerHTML = ''; tileEls.clear(); }
+// A tile that changes tubes rises straight out of its tube, crosses above the rims and drops straight into the new one,
+// so it never passes through the glass. Speed stays even: each leg gets time in proportion to its length.
+let arrivals = 0;
+const untilArrived = () => Math.max(0, arrivals - performance.now());
+function travel(el, x, y, lift){
+  const fx = el._x, fy = el._y, top = Math.min(el._lift, lift);
+  const d1 = Math.abs(fy - top), d2 = Math.abs(x - fx), d3 = Math.abs(y - top), total = d1 + d2 + d3 || 1;
+  const pos = (a, b) => `translate3d(${a}px, ${b}px, 0)`;
+  if (el._anim){ el._anim.cancel(); el._anim = null; }
+  el.style.transition = 'none'; el.style.transform = pos(x, y);
+  if (reduceMotion.matches || !el.animate){ void el.offsetWidth; el.style.transition = ''; return; }
+  const dur = Math.round(Math.min(560, Math.max(280, 200 + total * .5)));
+  const anim = el.animate([
+    {transform:pos(fx, fy), easing:'cubic-bezier(.35,0,.6,1)'},
+    {transform:pos(fx, top), offset:d1 / total, easing:'cubic-bezier(.4,0,.6,1)'},
+    {transform:pos(x, top), offset:(d1 + d2) / total, easing:'cubic-bezier(.45,0,.75,1)'},
+    {transform:pos(x, y)},
+  ], {duration:dur});
+  el._anim = anim;
+  arrivals = Math.max(arrivals, performance.now() + dur);
+  anim.onfinish = () => {
+    if (el._anim === anim) el._anim = null;
+    el.style.transition = '';
+    el.classList.remove('land'); void el.offsetWidth; el.classList.add('land');   // small squash on landing
+  };
+  anim.oncancel = () => { el.style.transition = ''; };
+}
+function setTile(tile, x, y, {up = false, instant = false, won, dim = false, tube, lift, base = false, faded = false} = {}){
+  let el = tileEls.get(tile.id);
+  const tf = `translate3d(${x}px, ${y}px, 0)`;
+  if (!el){
+    el = document.createElement('div'); el.className = 'tile';
+    el.innerHTML = `<span class="face"><span class="ch">${tile.ch}</span></span>`;
+    el.style.transition = 'none'; el.style.transform = tf;
+    tilesLayer.appendChild(el); tileEls.set(tile.id, el);
+    el.offsetWidth; el.style.transition = '';
+  } else if (instant){
+    if (el._anim){ el._anim.cancel(); el._anim = null; }
+    el.style.transition = 'none'; el.style.transform = tf; el.offsetWidth; el.style.transition = '';
+  } else if (tube !== undefined && el._tube !== undefined && el._tube !== tube && el._lift !== undefined){
+    travel(el, x, y, lift);
+  } else if (!el._anim) el.style.transform = tf;
+  el._x = x; el._y = y;
+  if (tube !== undefined){ el._tube = tube; el._lift = lift; }
+  el.classList.toggle('up', up);
+  el.classList.toggle('dim', dim);
+  el.classList.toggle('faded', faded);
+  el.classList.toggle('base', base);
+  if (won !== undefined) el.classList.toggle('won', won);
+  return el;
+}
+function positionTiles(instant = false){
+  if (!game) return;
+  const aR = app.getBoundingClientRect();
+  const glasses = shelf.querySelectorAll('.glass');
+  const live = new Set();
+  const placeTube = (tb, i, isGhost) => {
+    const gR = glasses[i].getBoundingClientRect();
+    const x = gR.left - aR.left + (gR.width - L.s) / 2;
+    const base = gR.bottom - aR.top - 2 - L.py;
+    const lift = gR.top - aR.top - L.s - 6;   // just above this tube's rim
+    tb.forEach((tile, j) => {
+      let y = base - (j + 1) * L.s - j * L.g;
+      const up = !isGhost && game.sel === i && j === tb.length - 1;
+      if (up) y = lift;
+      setTile(tile, x, y, {up, instant, won:isGhost ? undefined : game.locked.has(i), dim:!isGhost && isBlocked(i), tube:i, lift, base:j === 0 && !up, faded:!isGhost && game.locked.has(i)});
+      live.add(tile.id);
+    });
+  };
+  game.tubes.forEach((tb, i) => placeTube(tb, i, false));
+  game.ghosts.forEach(gh => { if (!gh.flying) placeTube(gh.tiles, gh.tube, true); gh.tiles.forEach(x => live.add(x.id)); });
+  for (const [id, el] of tileEls) if (!live.has(id)){ el.remove(); tileEls.delete(id); }
+}
+
+/* ---------- Play ---------- */
+function nope(i){
+  const b = shelf.querySelector(`.tube[data-i="${i}"]`);
+  if (!b) return;
+  b.classList.remove('nope'); b.offsetWidth; b.classList.add('nope');
+  sfx.bump(); buzz(20);
+}
+function tapTube(i){
+  if (!game || game.busy || i < 0 || i >= game.tubes.length) return;
+  if (game.locked.has(i)){ nope(i); toast(t.lockedIn(readTube(game.tubes[i]))); return; }
+  if (game.sel === null){
+    if (!game.tubes[i].length){ nope(i); toast(t.empty); return; }
+    game.sel = i; sfx.lift(); buzz(6);
+  } else if (game.sel === i){
+    game.sel = null; sfx.drop();
+  } else if (game.tubes[i].length >= game.cap){
+    nope(i); toast(t.full); return;
+  } else { doMove(game.sel, i); return; }
+  updateTubes(); positionTiles(); renderCoach();
+}
+
+function snapshot(){ return {tubes:game.tubes.map(tb => tb.slice()), remaining:[...game.remaining], moves:game.moves, locked:[...game.locked]}; }
+
+function doMove(a, b){
+  game.history.push(snapshot());
+  const lockRule = game.mode === 'lock';
+  const res = applyMove(game.tubes, game.remaining, a, b, lockRule ? game.locked : null);
+  game.tubes = res.tubes; game.remaining = res.remaining; game.moves++; game.sel = null;
+  sfx.drop(); buzz(8);
+  if (res.done.length){
+    game.busy = true;
+    if (!lockRule) game.ghosts = res.done.map(c => ({tube:c.tube, word:c.word, tiles:c.tiles, flying:false}));
+  }
+  updateTubes(); updateHud(); positionTiles(); renderCoach();
+  if (res.done.length) lockRule ? runLock(res) : runClear();
+}
+
+// Lock rule: the tile lands, the word's tiles turn green and hop, the tube gets its lid, the word fills in above.
+async function runLock(res){
+  const g = game;
+  await wait(Math.max(200, untilArrived() + 40));
+  if (g !== game) return;
+  res.done.forEach(d => d.tiles.forEach((x, j) => { const el = tileEls.get(x.id); if (el) el.style.setProperty('--d', (j * 55) + 'ms'); }));
+  g.locked = res.locked;
+  updateTubes(); positionTiles();
+  sfx.lock(); buzz([12, 40, 12]);
+  await wait(520);
+  if (g !== game) return;
+  let popWord = null;
+  res.done.forEach(d => { g.shown.add(d.word); popWord = d.word; });
+  renderRack(popWord); updateHud();
+  if (!g.remaining.size){ await cheer(g); if (g === game) win(); return; }
+  g.busy = false;
+}
+
+// Finished shelf: every locked word does a quick hop, left to right, before the result sheet rises.
+async function cheer(g){
+  await wait(260);
+  if (g !== game) return;
+  if (!reduceMotion.matches){
+    g.tubes.forEach((tb, i) => tb.forEach((tile, j) => {
+      const el = tileEls.get(tile.id); if (!el) return;
+      el.style.setProperty('--d', (i * 70 + j * 40) + 'ms');
+      el.classList.remove('cheer'); void el.offsetWidth; el.classList.add('cheer');
+    }));
+  }
+  await wait(g.tubes.length * 70 + 520);
+}
+
+// Clear rule: the word's tiles turn green, hop, then fly up into the word slots.
+async function runClear(){
+  const g = game;
+  await wait(Math.max(200, untilArrived() + 40));
+  if (g !== game) return;
+  g.ghosts.forEach(gh => gh.tiles.forEach((x, j) => {
+    const el = tileEls.get(x.id); if (!el) return;
+    el.style.setProperty('--d', (j * 55) + 'ms');
+    el.classList.remove('up'); el.classList.add('won');
+  }));
+  sfx.clear(); buzz([12, 40, 12]);
+  await wait(620);
+  if (g !== game) return;
+  const aR = app.getBoundingClientRect();
+  let longest = 0;
+  g.ghosts.forEach(gh => {
+    gh.flying = true;
+    const boxes = $('gSlots').querySelectorAll(`.word[data-w="${gh.word}"] .box`);
+    longest = Math.max(longest, gh.tiles.length);
+    gh.tiles.forEach((x, j) => {
+      const el = tileEls.get(x.id), box = boxes[j]; // tube bottom→top matches the word's reading order
+      if (!el || !box) return;
+      const bR = box.getBoundingClientRect();
+      el.classList.add('fly');
+      el.style.transitionDelay = (j * 40) + 'ms';
+      el.style.transform = `translate3d(${bR.left - aR.left}px, ${bR.top - aR.top}px, 0) scale(${bR.width / L.s})`;
+    });
+  });
+  await wait(430 + longest * 40);
+  if (g !== game) return;
+  let popWord = null;
+  g.ghosts.forEach(gh => { gh.tiles.forEach(x => { const el = tileEls.get(x.id); if (el) el.remove(); tileEls.delete(x.id); }); g.shown.add(gh.word); popWord = gh.word; });
+  g.ghosts = [];
+  renderRack(popWord); updateHud();
+  g.busy = false;
+  if (!g.remaining.size){ await wait(380); if (g === game) win(); }
+}
+
+function undo(){
+  if (!game || game.busy || !game.history.length) return;
+  const s = game.history.pop();
+  game.tubes = s.tubes; game.remaining = new Set(s.remaining); game.moves = s.moves; game.sel = null;
+  game.locked = new Set(s.locked || []);
+  game.shown = new Set(game.words.filter(w => !game.remaining.has(w)));
+  renderRack(); updateHud(); updateTubes(); positionTiles(); sfx.lift();
+}
+function restart(){
+  if (!game || game.busy) return;
+  game.tubes = game.initial.map(tb => tb.slice()); game.remaining = new Set(game.words); game.shown = new Set(); game.locked = new Set();
+  game.moves = 0; game.history = []; game.sel = null;
+  renderRack(); updateHud(); updateTubes(); positionTiles(); sfx.drop();
+}
+function hint(){
+  if (!game || game.busy || store.hints <= 0) return;
+  const options = game.words.filter(w => game.remaining.has(w) && !game.hinted.has(w));
+  if (!options.length) return;
+  const w = options[Math.floor(Math.random() * options.length)];
+  game.hinted.add(w); game.hints++; store.hints--; save();
+  renderRack(); updateHud(); sfx.hint();
+  const el = $('gSlots').querySelector(`.word[data-w="${w}"]`);
+  if (el) el.classList.add('pop');
+}
+
+/* ---------- Daily leaderboard: shared between players, fewest moves wins, a fresh board every day ---------- */
+// Each player has one document, daily/<their id> = {date, lang, mode, moves, hints, at}, which only they can write.
+// The board reads today's documents for the same language and rule (same puzzle), so at midnight it starts empty.
+// Only a player's first solve of the day is submitted.
+const lb = {db:null, user:null, me:null, state:'loading', rows:[], names:{}, key:'', unsub:null, timer:0, readOnly:false};
+async function initBoard(){
+  if (!window.claude || !window.claude.use){ lb.state = 'off'; renderBoardBits(); return; }
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db){ lb.state = 'off'; renderBoardBits(); return; }
+    lb.db = db; lb.user = user;
+    lb.me = user ? await user.id() : null;
+    const canWrite = user ? await user.can('data.write') : null;
+    lb.readOnly = !lb.me || canWrite === false;
+    subscribeBoard();
+  } catch (e){ lb.state = 'off'; renderBoardBits(); }
+}
+function subscribeBoard(){
+  if (!lb.db) return;
+  const key = `${dateKey()}|${store.lang}|${store.mode}`;
+  if (key === lb.key && lb.unsub) return;
+  if (lb.unsub) lb.unsub();
+  lb.key = key; lb.rows = []; lb.state = 'loading';
+  clearTimeout(lb.timer);
+  lb.timer = setTimeout(() => { if (lb.state === 'loading'){ lb.state = 'slow'; renderBoardBits(); } }, 10000);
+  const q = lb.db.collection('daily').where('date', '==', dateKey()).where('lang', '==', store.lang).where('mode', '==', store.mode).orderBy('moves').limit(300);
+  lb.unsub = q.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(lb.timer);
+    lb.state = 'ready';
+    lb.rows = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()}))
+      .filter(r => typeof r.moves === 'number' && r.moves > 0)
+      .sort((a, b) => a.moves - b.moves || (a.hints || 0) - (b.hints || 0) || (a.at || 0) - (b.at || 0));
+    resolveNames(); renderBoardBits();
+  }, () => { clearTimeout(lb.timer); lb.state = 'slow'; renderBoardBits(); });
+}
+async function resolveNames(){
+  if (!lb.user || !lb.rows.length) return;
+  try {
+    const ps = await lb.user.profiles(lb.rows.slice(0, 40).map(r => r.id));
+    for (const id in ps) lb.names[id] = (ps[id] && ps[id].name) || '';
+    renderBoardBits();
+  } catch (e) {}
+}
+async function submitScore(g){
+  if (!lb.db || !lb.me || lb.readOnly) return;
+  try {
+    await lb.db.doc('daily/' + lb.me).set({date:g.key, lang:g.lang, mode:g.mode, moves:g.moves, hints:g.hints, at:Date.now()});
+  } catch (e) {
+    if (e && e.code === 'invalid_argument'){ lb.readOnly = true; renderBoardBits(); }
+  }
+}
+// Rank = 1 + players strictly ahead (same moves and hints share a rank).
+const rankOf = r => 1 + lb.rows.filter(o => o.moves < r.moves || (o.moves === r.moves && (o.hints || 0) < (r.hints || 0))).length;
+function myRow(){ return lb.me ? lb.rows.find(r => r.id === lb.me) : null; }
+function renderBoardBits(){
+  // Home button label
+  $('tBoard').textContent = t.lbOpen(lb.state === 'ready' ? lb.rows.length : 0);
+  // Result screen rank line (daily only)
+  const mine = myRow();
+  if (game && game.daily && !$('sheet').hidden){
+    $('sRank').hidden = !mine; if (mine) $('sRank').textContent = t.lbRank(rankOf(mine), lb.rows.length);
+  }
+  if ($('board').hidden) return;
+  // Sheet
+  const key = dateKey(), r = makeRng('daily-cat-' + key);
+  const cat = CATS_BY[store.lang][CAT_KEYS[Math.floor(r() * CAT_KEYS.length)]].name;
+  const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0);
+  const mins = Math.max(0, Math.ceil((next - now) / 60000));
+  $('lbTitle').textContent = t.lbTitle;
+  $('lbSub').textContent = t.lbSub(dailyNumber(key), cat, Math.floor(mins / 60), mins % 60);
+  $('lbSame').textContent = t.lbSame;
+  const note = $('lbNote');
+  const msg = lb.state === 'off' ? t.lbOff : lb.state === 'slow' && !lb.rows.length ? t.lbSlow : lb.readOnly && lb.state === 'ready' ? t.lbReadOnly : '';
+  note.hidden = !msg; note.textContent = msg;
+  const list = $('lbList'); list.innerHTML = '';
+  if (lb.state === 'ready' && !lb.rows.length){ const li = document.createElement('li'); li.className = 'lb-row gap'; li.textContent = t.lbEmpty; list.appendChild(li); }
+  const shown = lb.rows.slice(0, 20);
+  if (mine && !shown.includes(mine)) shown.push(null, mine);
+  for (const row of shown){
+    const li = document.createElement('li');
+    if (!row){ li.className = 'lb-row gap'; li.textContent = '\u2026'; list.appendChild(li); continue; }
+    const rank = rankOf(row);
+    li.className = 'lb-row' + (rank <= 3 ? ' top' : '') + (row.id === lb.me ? ' me' : '');
+    const rk = document.createElement('span'); rk.className = 'lb-rank'; rk.textContent = rank;
+    const nm = document.createElement('span'); nm.className = 'lb-name'; nm.textContent = row.id === lb.me ? t.lbYou : (lb.names[row.id] || t.lbSomeone);
+    const sc = document.createElement('span'); sc.className = 'lb-score'; sc.textContent = t.moves(row.moves);
+    if (row.hints){ const h = document.createElement('small'); h.textContent = t.lbHints(row.hints); sc.appendChild(h); }
+    li.append(rk, nm, sc); list.appendChild(li);
+  }
+  const play = $('lbPlay'); play.hidden = !!store.daily[key]; play.textContent = t.playDaily;
+}
+function openBoard(){ subscribeBoard(); openSheet('board', $('lbClose')); renderBoardBits(); }
+
+/* ---------- Result ---------- */
+function shareText(){
+  const row = game.words.map(w => game.hinted.has(w) ? '\u{1F7E8}' : '\u{1F7E9}').join('');
+  return t.share(dailyNumber(game.key), game.category, game.mode !== 'lock', row, game.moves);
+}
+function win(){
+  sfx.win(); buzz([20, 60, 20]);
+  const stars = game.hints === 0 ? 3 : game.hints === 1 ? 2 : 1;
+  let rewarded = false, best, earnedFreeze = false, streakDay = 0;
+  if (game.daily){
+    const prev = store.daily[game.key];
+    if (!prev){
+      store.daily[game.key] = {moves:game.moves, hints:game.hints}; store.hints++; rewarded = true;
+      submitScore(game);
+      const n = streak();
+      if (n % FREEZE_EVERY === 0 && (store.freezes || 0) < FREEZE_MAX){ store.freezes = (store.freezes || 0) + 1; earnedFreeze = true; }
+      streakDay = n;
+    }
+    best = prev ? Math.min(prev.moves, game.moves) : game.moves;
+  } else {
+    if (game.index >= store.level){ store.hints++; rewarded = true; }
+    store.level = Math.max(store.level, game.index + 1);
+    store.stars[game.index] = Math.max(store.stars[game.index] || 0, stars);
+    store.best[game.index] = Math.min(store.best[game.index] || Infinity, game.moves);
+    best = store.best[game.index];
+  }
+  save();
+  $('sEyebrow').textContent = `${game.daily ? t.daily(dailyNumber(game.key)) : t.level(game.index + 1)} · ${game.category}`;
+  $('sStars').innerHTML = starsHtml(stars);
+  $('sStars').setAttribute('role', 'img');
+  $('sStars').setAttribute('aria-label', t.starsAria(stars));
+  $('sTitle').textContent = game.index === 0 && !game.daily ? t.gotIt : t.sorted(game.category);
+  $('sNote').hidden = stars === 3;
+  $('sNote').textContent = t.starNote;
+  $('sWords').innerHTML = game.words.map(w => `<span class="${game.hinted.has(w) ? 'h' : ''}">${w}</span>`).join('');
+  $('sMoves').textContent = game.moves; $('sBest').textContent = best; $('sHints').textContent = game.hints;
+  $('sReward').hidden = !rewarded;
+  $('sReward').textContent = game.daily ? t.streakNow(streak()) : t.reward;
+  const share = $('sShare');
+  share.hidden = !game.daily;
+  if (game.daily) share.textContent = shareText();
+  $('sBoard').hidden = !game.daily; $('sBoard').textContent = t.lbTitle; $('sRank').hidden = true;
+  $('sBack').textContent = game.daily ? t.home : t.allLevels;
+  $('sNext').textContent = game.daily ? t.copy : t.playLevel(game.index + 2);
+  const showResult = () => { openSheet('sheet', $('sNext')); renderBoardBits(); };
+  if (streakDay) celebrate(streakDay, earnedFreeze).then(showResult);
+  else showResult();
+}
+
+/* ---------- Sheets ---------- */
+let opener = null;
+function openSheet(id, focusEl){ opener = document.activeElement; $(id).hidden = false; (focusEl || $(id).querySelector('button')).focus({preventScroll:true}); }
+function closeSheet(id){ $(id).hidden = true; if (opener && document.contains(opener)) opener.focus({preventScroll:true}); opener = null; }
+const openSheetId = () => ['sheet', 'settings', 'howto', 'board'].find(id => !$(id).hidden);
+
+$('sNext').addEventListener('click', () => {
+  if (game && game.daily){
+    const btn = $('sNext'), text = shareText();
+    const done = ok => { btn.textContent = ok ? t.copied : t.selectText; setTimeout(() => { btn.textContent = t.copy; }, 1600); };
+    const selectIt = () => { const r = document.createRange(); r.selectNodeContents($('sShare')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+    try { navigator.clipboard.writeText(text).then(() => done(true), selectIt); } catch (e) { selectIt(); }
+    return;
+  }
+  const next = game.index + 1;
+  closeSheet('sheet'); startGame({index:next});
+});
+$('sBack').addEventListener('click', () => { const daily = game && game.daily; closeSheet('sheet'); show(daily ? 'home' : 'levels'); });
+
+function renderSettings(){
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === store.lang)));
+  $('swLock').setAttribute('aria-checked', String(store.mode === 'lock'));
+  $('swSound').setAttribute('aria-checked', String(!store.muted));
+  $('swHaptics').setAttribute('aria-checked', String(store.haptics));
+  $('resetConfirm').hidden = true; $('btnReset').hidden = false;
+}
+const openSettings = () => { renderSettings(); openSheet('settings'); };
+function setLang(lang){
+  if (store.lang === lang || !T[lang]) return;
+  store.lang = lang; save(); t = T[lang];
+  applyStatic(); renderSettings(); sfx.lift(); subscribeBoard();
+  if (view === 'home') renderHome();
+  if (view === 'levels') renderLevels();
+  if (view === 'game' && game && !game.busy){ const {index, daily} = game; closeSheet('settings'); startGame({index, daily}); }
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('btnSettingsHome').addEventListener('click', openSettings);
+$('btnSettingsGame').addEventListener('click', openSettings);
+$('setClose').addEventListener('click', () => closeSheet('settings'));
+$('swLock').addEventListener('click', () => { store.mode = store.mode === 'lock' ? 'clear' : 'lock'; save(); renderSettings(); sfx.lift(); subscribeBoard(); renderBoardBits(); if (view === 'levels') renderLevels(); });
+$('btnTheme').addEventListener('click', toggleTheme);
+$('swDark').addEventListener('click', toggleTheme);
+$('swSound').addEventListener('click', () => { store.muted = !store.muted; save(); renderSettings(); sfx.lift(); });
+$('swHaptics').addEventListener('click', () => { store.haptics = !store.haptics; save(); renderSettings(); buzz(15); });
+$('btnReplayTut').addEventListener('click', () => { closeSheet('settings'); returnTo = view === 'levels' ? 'levels' : 'home'; startGame({index:0}); });
+$('btnReset').addEventListener('click', () => { $('btnReset').hidden = true; $('resetConfirm').hidden = false; $('resetCancel').focus(); });
+$('resetCancel').addEventListener('click', () => { $('resetConfirm').hidden = true; $('btnReset').hidden = false; $('btnReset').focus(); });
+$('resetGo').addEventListener('click', () => { const keep = {muted:store.muted, haptics:store.haptics, lang:store.lang}; store = Object.assign(fresh(), keep); save(); catCache.clear(); closeSheet('settings'); show('home'); });
+
+$('btnHow').addEventListener('click', () => {
+  const lock = store.mode === 'lock';
+  $('howRule3').innerHTML = lock ? t.rule3Lock : t.rule3Clear;
+  $('demoDone').classList.toggle('capped', lock);
+  // The picture shows the tutorial's first word in the chosen language: two letters in the tube, the last one lifted.
+  const w = TUTORIALS[store.lang].words[0];
+  $('demoLift').textContent = w[2];
+  $('demoStart').innerHTML = `<span class="mini-tile">${w[0]}</span><span class="mini-tile">${w[1]}</span>`;
+  $('demoDone').innerHTML = [...w].map(c => `<span class="mini-tile lit">${c}</span>`).join('');
+  openSheet('howto', $('howDone'));
+});
+$('howClose').addEventListener('click', () => closeSheet('howto'));
+$('howDone').addEventListener('click', () => closeSheet('howto'));
+for (const id of ['settings', 'howto']) $(id).addEventListener('click', e => { if (e.target === $(id)) closeSheet(id); });
+
+/* ---------- Wiring ---------- */
+$('btnPlay').addEventListener('click', () => { returnTo = 'home'; startGame({index:store.level}); });
+$('btnDaily').addEventListener('click', () => { returnTo = 'home'; startGame({daily:true}); });
+$('streakBar').addEventListener('click', () => { returnTo = 'home'; startGame({daily:true}); });
+$('btnBoard').addEventListener('click', openBoard);
+$('sBoard').addEventListener('click', () => { closeSheet('sheet'); show('home'); openBoard(); });
+$('lbClose').addEventListener('click', () => closeSheet('board'));
+$('lbPlay').addEventListener('click', () => { closeSheet('board'); returnTo = 'home'; startGame({daily:true}); });
+$('board').addEventListener('click', e => { if (e.target === $('board')) closeSheet('board'); });
+$('btnLevels').addEventListener('click', () => show('levels'));
+$('btnLevelsBack').addEventListener('click', () => show('home'));
+$('btnGameBack').addEventListener('click', () => show(game && !game.daily && returnTo === 'levels' ? 'levels' : 'home'));
+$('btnUndo').addEventListener('click', undo);
+$('btnRestart').addEventListener('click', restart);
+$('btnHint').addEventListener('click', hint);
+
+document.addEventListener('keydown', e => {
+  const sheetId = openSheetId();
+  if (sheetId){ if (e.key === 'Escape' && sheetId !== 'sheet') closeSheet(sheetId); return; }
+  if (view !== 'game' || !game) return;
+  if (e.key >= '1' && e.key <= '9'){ tapTube(+e.key - 1); e.preventDefault(); }
+  else if (e.key === 'Escape' && game.sel !== null){ game.sel = null; updateTubes(); positionTiles(); renderCoach(); }
+  else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace'){ undo(); e.preventDefault(); }
+  else if (e.key === 'h' || e.key === 'H'){ hint(); }
+});
+
+let rz = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {
+  if (game && game.dealing){ pendingLayout = true; return; }
+  if (view === 'game' && game && !game.busy) layout(); else if (game) positionTiles(true);
+}); }).observe(app);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (view === 'game' && game && !game.busy) layout(); });
+
+/* ---------- Boot (keeps a level in progress across live updates) ---------- */
+window.claude?.hot?.snapshot?.(() => ({
+  live: game ? {index:game.index, daily:game.daily, key:game.key, mode:game.mode, lang:game.lang, locked:[...game.locked], tubes:game.tubes.map(tb => tb.map(x => x.ch)), remaining:[...game.remaining], hinted:[...game.hinted], moves:game.moves, hints:game.hints} : null,
+}));
+function boot(data = {}){
+  applyTheme(); applyStatic(); initBoard();
+  const live = data && data.live;
+  if (live && (!live.daily || live.key === dateKey())){
+    try { startGame({index:live.index, daily:live.daily, restore:live}); return; } catch (e) {}
+  }
+  show('home');
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
