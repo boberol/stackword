@@ -147,7 +147,7 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
 .sb-day.today{color:var(--ink)}
 .streak-bar.live .sb-flame{background:var(--accent); color:var(--accent-ink)}
 .streak-bar.risk .sb-text small{color:var(--accent-text); font-weight:700}
-.hero-shelf{display:flex; gap:calc(var(--hs) * .34); align-items:flex-end; --hs:clamp(24px, 3.6vh, 34px); padding-top:14px}
+.hero-shelf{display:flex; gap:max(20px, calc(var(--hs) * .5)); align-items:flex-end; --hs:clamp(24px, 3.6vh, 34px); padding-top:14px}
 .mini-glass{ /* in How to play the first child sits at the bottom, like the game's tubes */
   display:flex; flex-direction:column-reverse; justify-content:flex-start; gap:calc(var(--hs) * .12);
   padding:calc(var(--hs) * .16) calc(var(--hs) * .14); box-sizing:border-box; width:calc(var(--hs) * 1.28 + 4px);
@@ -280,7 +280,7 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
   border-radius:calc(var(--s) * .22) calc(var(--s) * .22) calc(var(--s) * .5) calc(var(--s) * .5);
   background:var(--glass); transition:border-color .15s, background-color .15s, opacity .15s;
 }
-.glass::before{content:""; position:absolute; left:-6px; right:-6px; top:-2px; height:4px; border-radius:4px; background:var(--glass-line); transition:background-color .15s}
+.glass::before{content:""; position:absolute; left:calc(-1 * min(6px, var(--cg) / 2 - 4px)); right:calc(-1 * min(6px, var(--cg) / 2 - 4px)); top:-2px; height:4px; border-radius:4px; background:var(--glass-line); transition:background-color .15s}
 .mark{position:absolute; left:var(--px); width:var(--s); height:var(--s); border-radius:calc(var(--s) * .2); bottom:calc(var(--py) + var(--j) * (var(--s) + var(--g))); background:var(--slot); opacity:.55}
 @media (hover:hover){ .tube:hover .glass{background:var(--slot)} }
 .tube.sel .glass{border-color:var(--accent-line); border-top-color:transparent}
@@ -1632,14 +1632,14 @@ function fit(W, H, n, cap){
     const per = Math.ceil(n / r);
     for (let s = 62; s >= 18; s--){
       const px = Math.round(s * .1 + 2), py = Math.round(s * .1 + 3), g = Math.round(s * .1);
-      const cg = Math.max(7, Math.round(s * .2)), lz = s + 10;
+      const cg = Math.max(14, Math.round(s * .26)), lz = s + 10; // gap between tubes: always wider than two rim overhangs
       const w = per * (s + 2 * px + 4 + cg);
       const rowH = lz + cap * s + (cap - 1) * g + 2 * py + 4;
       const h = r * rowH + (r - 1) * 14;
       if (w <= W && h <= H){ if (!best || s > best.s + 2) best = {s, px, py, g, cg, lz, r, per}; break; }
     }
   }
-  return best || {s:18, px:4, py:5, g:2, cg:7, lz:28, r:2, per:Math.ceil(n / 2)};
+  return best || {s:18, px:4, py:5, g:2, cg:14, lz:28, r:2, per:Math.ceil(n / 2)};
 }
 
 function layout(){
