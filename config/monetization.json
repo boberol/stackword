@@ -1,0 +1,17 @@
+{
+  "_readme": "Ad and product IDs for the Android app. Only release builds (npm run android:bundle) use these ad units; debug builds (npm run android:apk) show Google's test ads, so never worry about tapping ads in your own test APK.",
+  "admobAppId": "ca-app-pub-7494995885609505~6230900148",
+  "rewardedAdUnitId": "ca-app-pub-7494995885609505/4199186067",
+  "interstitialAdUnitId": "ca-app-pub-7494995885609505/4470648803",
+  "products": {
+    "removeAds": "remove_ads",
+    "hints10": "hints_10",
+    "hints30": "hints_30"
+  },
+  "interstitial": {
+    "_readme": "Shown only between levels, after the player taps Next. Never in levels 1-5, at most once every 3 finished levels and once every 150 seconds, never to players who bought Remove ads, never around the daily puzzle.",
+    "firstLevel": 6,
+    "everyLevels": 3,
+    "minSeconds": 150
+  }
+}

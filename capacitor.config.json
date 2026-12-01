@@ -1,0 +1,13 @@
+{
+  "appId": "com.boberol.stackword",
+  "appName": "Stackword",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#FEFAE0"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    }
+  }
+}

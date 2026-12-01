@@ -557,6 +557,18 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
     </div>
   </div>
 
+  <!-- Hint shop (Android app only) -->
+  <div class="sheet-wrap" id="shop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+      <button class="icon-btn close" id="shopClose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="shopTitle"></h2>
+      <button class="btn primary" id="shopAd"></button>
+      <button class="btn ghost" id="shopP10" hidden></button>
+      <button class="btn ghost" id="shopP30" hidden></button>
+      <p class="lb-same" id="shopNote"></p>
+    </div>
+  </div>
+
   <!-- Settings -->
   <div class="sheet-wrap" id="settings" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -576,6 +588,11 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
         <div class="set-row"><span class="lbl" id="lblSound"><span id="tSound"></span><small id="tSoundNote"></small></span><button class="switch" id="swSound" role="switch" aria-labelledby="lblSound" aria-checked="true"></button></div>
         <div class="set-row"><span class="lbl" id="lblHaptics"><span id="tHaptics"></span><small id="tHapticsNote"></small></span><button class="switch" id="swHaptics" role="switch" aria-labelledby="lblHaptics" aria-checked="true"></button></div>
         <div class="set-row"><span class="lbl"><span id="tTut"></span><small id="tTutNote"></small></span><button class="btn ghost" id="btnReplayTut" style="min-height:44px"></button></div>
+      </div>
+      <div id="storeRows" hidden>
+        <div class="set-row"><span class="lbl"><span id="tRemoveAds"></span><small id="tRemoveAdsNote"></small></span><button class="btn primary" id="btnRemoveAds" style="min-height:44px"></button></div>
+        <div class="set-row"><span class="lbl"><span id="tRestore"></span></span><button class="btn ghost" id="btnRestore" style="min-height:44px"></button></div>
+        <div class="set-row" id="rowPrivacy" hidden><span class="lbl"><span id="tPrivacy"></span><small id="tPrivacyNote"></small></span><button class="btn ghost" id="btnPrivacy" style="min-height:44px"></button></div>
       </div>
       <button class="btn ghost" id="btnReset"></button>
       <div class="confirm" id="resetConfirm" hidden>
@@ -1082,6 +1099,11 @@ const T = {
     rule3Clear:'<b>A tube that spells a hidden word clears</b> and frees up its space. Clear every word to finish.',
     gotItBtn:'Got it', leave:'Leave level',
     playDaily:'Play today\u2019s puzzle',
+    shopTitle:'Get more hints', shopAd:'Watch a short ad \u00B7 +1 hint', shopAdWait:'Ad loading\u2026', shopPack:(n, p) => `${n} hints \u00B7 ${p}`,
+    shopNote:'Watching an ad is optional. Purchases are handled by Google Play.', removeAds:'Remove ads', removeAdsNote:'One-time purchase. Ads between levels go away for good.',
+    adsRemoved:'Ads removed', restore:'Restore purchases', restoreBtn:'Restore', restored:'Purchases restored', privacy:'Privacy & ad choices', privacyNote:'Change how ads use your data', open:'Open',
+    buyFailed:'The purchase didn\u2019t go through.', pending:'Payment pending. Your item arrives when Google Play confirms it.', gotHints:n => `+${n} ${n === 1 ? 'hint' : 'hints'}`,
+    adFail:'No ad is available right now. Try again in a moment.', adFreeThanks:'Thank you! Ads are gone.',
     lbTitle:'Today\u2019s leaderboard', lbOpen:n => n ? `Today\u2019s leaderboard \u00B7 ${n} ${n === 1 ? 'player' : 'players'}` : 'Today\u2019s leaderboard',
     lbSub:(num, c, h, m) => `Daily #${num} \u00B7 ${c} \u00B7 fewest moves wins \u00B7 new board in ${h}h ${m}m`, lbYou:'You', lbSomeone:'Player',
     lbHints:n => `${n} ${n === 1 ? 'hint' : 'hints'}`, lbEmpty:'No one has solved today\u2019s puzzle yet. Take first place.',
@@ -1129,6 +1151,11 @@ const T = {
     rule3Clear:'<b>Probówka, która ułoży ukryte słowo, opróżnia się</b> i zwalnia miejsce. Ułóż wszystkie słowa, by wygrać.',
     gotItBtn:'Rozumiem', leave:'Opuść poziom',
     playDaily:'Zagraj w zagadkę dnia',
+    shopTitle:'Więcej podpowiedzi', shopAd:'Obejrzyj krótką reklamę \u00B7 +1 podpowiedź', shopAdWait:'Wczytywanie reklamy\u2026', shopPack:(n, p) => `${n} podpowiedzi \u00B7 ${p}`,
+    shopNote:'Oglądanie reklam jest dobrowolne. Płatności obsługuje Google Play.', removeAds:'Usuń reklamy', removeAdsNote:'Jednorazowy zakup. Reklamy między poziomami znikną na zawsze.',
+    adsRemoved:'Reklamy usunięte', restore:'Przywróć zakupy', restoreBtn:'Przywróć', restored:'Zakupy przywrócone', privacy:'Prywatność i reklamy', privacyNote:'Zmień, jak reklamy korzystają z Twoich danych', open:'Otwórz',
+    buyFailed:'Zakup się nie powiódł.', pending:'Płatność w toku. Otrzymasz zakup, gdy Google Play ją potwierdzi.', gotHints:n => `+${n} ${plf(n, 'podpowiedź', 'podpowiedzi', 'podpowiedzi')}`,
+    adFail:'Reklama jest teraz niedostępna. Spróbuj za chwilę.', adFreeThanks:'Dziękujemy! Reklamy zniknęły.',
     lbTitle:'Ranking dnia', lbOpen:n => n ? `Ranking dnia \u00B7 ${n} ${plf(n, 'gracz', 'gracze', 'graczy')}` : 'Ranking dnia',
     lbSub:(num, c, h, m) => `Zagadka dnia #${num} \u00B7 ${c} \u00B7 wygrywa najmniej ruchów \u00B7 nowy ranking za ${h} godz. ${m} min`, lbYou:'Ty', lbSomeone:'Gracz',
     lbHints:n => `${n} ${plf(n, 'podpowiedź', 'podpowiedzi', 'podpowiedzi')}`, lbEmpty:'Nikt jeszcze nie rozwiązał dzisiejszej zagadki. Zajmij pierwsze miejsce!',
@@ -1176,6 +1203,11 @@ const T = {
     rule3Clear:'<b>Un tubo que forma una palabra oculta se vacía</b> y libera su espacio. Forma todas las palabras para terminar.',
     gotItBtn:'Entendido', leave:'Salir del nivel',
     playDaily:'Jugar el reto de hoy',
+    shopTitle:'Consigue más pistas', shopAd:'Mira un anuncio corto \u00B7 +1 pista', shopAdWait:'Cargando anuncio\u2026', shopPack:(n, p) => `${n} pistas \u00B7 ${p}`,
+    shopNote:'Ver anuncios es opcional. Las compras las gestiona Google Play.', removeAds:'Quitar anuncios', removeAdsNote:'Compra única. Los anuncios entre niveles desaparecen para siempre.',
+    adsRemoved:'Anuncios quitados', restore:'Restaurar compras', restoreBtn:'Restaurar', restored:'Compras restauradas', privacy:'Privacidad y anuncios', privacyNote:'Cambia cómo usan tus datos los anuncios', open:'Abrir',
+    buyFailed:'La compra no se completó.', pending:'Pago pendiente. Recibirás tu compra cuando Google Play lo confirme.', gotHints:n => `+${n} ${n === 1 ? 'pista' : 'pistas'}`,
+    adFail:'No hay anuncios disponibles ahora. Inténtalo en un momento.', adFreeThanks:'¡Gracias! Ya no hay anuncios.',
     lbTitle:'Clasificación de hoy', lbOpen:n => n ? `Clasificación de hoy \u00B7 ${n} ${n === 1 ? 'jugador' : 'jugadores'}` : 'Clasificación de hoy',
     lbSub:(num, c, h, m) => `Reto diario #${num} \u00B7 ${c} \u00B7 gana quien use menos jugadas \u00B7 nueva clasificación en ${h} h ${m} min`, lbYou:'Tú', lbSomeone:'Jugador',
     lbHints:n => `${n} ${n === 1 ? 'pista' : 'pistas'}`, lbEmpty:'Nadie ha resuelto el reto de hoy todavía. ¡Ocupa el primer puesto!',
@@ -1384,6 +1416,7 @@ function celebrate(n, earnedFreeze){
 }
 
 function renderHome(){
+  $('btnBoard').hidden = isNativeApp();
   subscribeBoard(); renderBoardBits();
   if (applyFreezes()) setTimeout(() => toast(t.freezeSaved), 400);
   renderStreak();
@@ -1586,7 +1619,7 @@ function updateHud(){
   $('gMoves').textContent = t.moves(game.moves);
   $('btnUndo').disabled = !game.history.length;
   const canHint = game.words.some(w => game.remaining.has(w) && !game.hinted.has(w));
-  $('btnHint').disabled = !canHint || store.hints <= 0;
+  $('btnHint').disabled = !canHint || (store.hints <= 0 && !window.Monet);
   $('hintBadge').textContent = store.hints;
   $('btnHint').setAttribute('aria-label', t.hintAria(store.hints));
 }
@@ -1850,7 +1883,8 @@ function restart(){
   renderRack(); updateHud(); updateTubes(); positionTiles(); sfx.drop();
 }
 function hint(){
-  if (!game || game.busy || store.hints <= 0) return;
+  if (!game || game.busy) return;
+  if (store.hints <= 0){ if (window.Monet) openShop(); return; }
   const options = game.words.filter(w => game.remaining.has(w) && !game.hinted.has(w));
   if (!options.length) return;
   const w = options[Math.floor(Math.random() * options.length)];
@@ -1953,6 +1987,60 @@ function renderBoardBits(){
 }
 function openBoard(){ subscribeBoard(); openSheet('board', $('lbClose')); renderBoardBits(); }
 
+/* ---------- Ads and purchases: Android app only (window.Monet comes from native.js; absent on the web) ---------- */
+const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+function renderStore(){
+  const m = window.Monet;
+  $('storeRows').hidden = !m;
+  if (!m) return;
+  const p = m.products || {};
+  $('tRemoveAds').textContent = t.removeAds; $('tRemoveAdsNote').textContent = t.removeAdsNote;
+  $('btnRemoveAds').disabled = m.adFree || !p.removeAds;
+  $('btnRemoveAds').textContent = m.adFree ? t.adsRemoved : p.removeAds ? p.removeAds.price : t.removeAds;
+  $('tRestore').textContent = t.restore; $('btnRestore').textContent = t.restoreBtn;
+  $('rowPrivacy').hidden = !m.privacyRequired;
+  $('tPrivacy').textContent = t.privacy; $('tPrivacyNote').textContent = t.privacyNote; $('btnPrivacy').textContent = t.open;
+}
+function renderShop(){
+  const m = window.Monet;
+  if (!m) return;
+  const p = m.products || {};
+  $('shopTitle').textContent = t.shopTitle; $('shopNote').textContent = t.shopNote;
+  $('shopAd').disabled = !m.canReward(); $('shopAd').textContent = m.canReward() ? t.shopAd : t.shopAdWait;
+  $('shopP10').hidden = !p.hints10; if (p.hints10) $('shopP10').textContent = t.shopPack(10, p.hints10.price);
+  $('shopP30').hidden = !p.hints30; if (p.hints30) $('shopP30').textContent = t.shopPack(30, p.hints30.price);
+}
+function openShop(){ renderShop(); openSheet('shop', $('shopAd')); }
+function grantHints(n){ store.hints += n; save(); if (game && view === 'game') updateHud(); toast(t.gotHints(n)); sfx.hint(); }
+async function buy(key, btn){
+  const m = window.Monet; if (!m) return;
+  btn.disabled = true;
+  const r = await m.buy(key);
+  btn.disabled = false;
+  if (r.status === 'ok'){
+    if (r.hints){ closeSheet('shop'); grantHints(r.hints); }
+    else if (key === 'removeAds') toast(t.adFreeThanks);
+  } else if (r.status === 'pending') toast(t.pending);
+  else if (r.status === 'error') toast(t.buyFailed);
+  renderStore(); renderShop();
+}
+$('shopAd').addEventListener('click', async () => {
+  const m = window.Monet; if (!m) return;
+  $('shopAd').disabled = true;
+  const ok = await m.showRewarded();
+  if (ok){ closeSheet('shop'); grantHints(1); } else toast(t.adFail);
+  renderShop();
+});
+$('shopP10').addEventListener('click', () => buy('hints10', $('shopP10')));
+$('shopP30').addEventListener('click', () => buy('hints30', $('shopP30')));
+$('shopClose').addEventListener('click', () => closeSheet('shop'));
+$('shop').addEventListener('click', e => { if (e.target === $('shop')) closeSheet('shop'); });
+$('btnRemoveAds').addEventListener('click', () => buy('removeAds', $('btnRemoveAds')));
+$('btnRestore').addEventListener('click', async () => { if (!window.Monet) return; $('btnRestore').disabled = true; const ok = await window.Monet.restore(); $('btnRestore').disabled = false; toast(ok ? t.restored : t.buyFailed); renderStore(); });
+$('btnPrivacy').addEventListener('click', () => window.Monet && window.Monet.showPrivacyOptions());
+window.addEventListener('monet:change', () => { renderStore(); if (!$('shop').hidden) renderShop(); if (game && view === 'game') updateHud(); });
+window.addEventListener('monet:grant', e => grantHints(e.detail.hints));
+
 /* ---------- Result ---------- */
 function shareText(){
   const row = game.words.map(w => game.hinted.has(w) ? '\u{1F7E8}' : '\u{1F7E9}').join('');
@@ -2006,9 +2094,9 @@ function win(){
 let opener = null;
 function openSheet(id, focusEl){ opener = document.activeElement; $(id).hidden = false; (focusEl || $(id).querySelector('button')).focus({preventScroll:true}); }
 function closeSheet(id){ $(id).hidden = true; if (opener && document.contains(opener)) opener.focus({preventScroll:true}); opener = null; }
-const openSheetId = () => ['sheet', 'settings', 'howto', 'board'].find(id => !$(id).hidden);
+const openSheetId = () => ['sheet', 'settings', 'howto', 'board', 'shop'].find(id => !$(id).hidden);
 
-$('sNext').addEventListener('click', () => {
+$('sNext').addEventListener('click', async () => {
   if (game && game.daily){
     const btn = $('sNext'), text = shareText();
     const done = ok => { btn.textContent = ok ? t.copied : t.selectText; setTimeout(() => { btn.textContent = t.copy; }, 1600); };
@@ -2016,12 +2104,15 @@ $('sNext').addEventListener('click', () => {
     try { navigator.clipboard.writeText(text).then(() => done(true), selectIt); } catch (e) { selectIt(); }
     return;
   }
-  const next = game.index + 1;
-  closeSheet('sheet'); startGame({index:next});
+  const next = game.index + 1, done = game.index;
+  closeSheet('sheet');
+  if (window.Monet){ await window.Monet.betweenLevels(done); }
+  startGame({index:next});
 });
 $('sBack').addEventListener('click', () => { const daily = game && game.daily; closeSheet('sheet'); show(daily ? 'home' : 'levels'); });
 
 function renderSettings(){
+  renderStore();
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === store.lang)));
   $('swLock').setAttribute('aria-checked', String(store.mode === 'lock'));
   $('swSound').setAttribute('aria-checked', String(!store.muted));

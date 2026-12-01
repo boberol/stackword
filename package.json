@@ -1,0 +1,25 @@
+{
+  "name": "stackword",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stackword word-sorting puzzle game: web artifact and Android app",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "npm run build:web && npx cap sync android",
+    "android:bundle": "node scripts/build-web.mjs --release && npx cap sync android && node scripts/check-release.mjs && cd android && gradlew.bat bundleRelease",
+    "android:apk": "npm run sync && cd android && gradlew.bat assembleDebug",
+    "check:release": "node scripts/check-release.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capgo/native-purchases": "^8.11.2",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/dm-sans": "^5.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3"
+  }
+}

@@ -1,0 +1,16 @@
+/* Shared look for the icon and store graphics: the game's palette and fonts */
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;src:url(../../node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;src:url(../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;src:url(../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2) format("woff2")}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+:root{--cream:#FEFAE0;--ink:#283618;--moss:#606C38;--wood:#DDA15E;--copper:#BC6C25}
+.tile{width:var(--t);height:var(--t);border-radius:calc(var(--t)*.22);background:var(--wood);color:var(--ink);display:grid;place-items:center;
+  font:800 calc(var(--t)*.6)/1 "Bricolage Grotesque",sans-serif;box-shadow:inset 0 0 0 calc(var(--t)*.025) rgba(188,108,37,.6)}
+.tile.lit{background:var(--moss);color:var(--cream)}
+.tube{position:relative;display:flex;flex-direction:column-reverse;gap:calc(var(--t)*.12);padding:calc(var(--t)*.16) calc(var(--t)*.15);
+  border:calc(var(--t)*.06) solid rgba(40,54,24,.28);border-top-color:transparent;border-radius:calc(var(--t)*.22) calc(var(--t)*.22) calc(var(--t)*.55) calc(var(--t)*.55);background:rgba(96,108,56,.08)}
+.tube::before{content:"";position:absolute;left:calc(var(--t)*-.18);right:calc(var(--t)*-.18);top:calc(var(--t)*-.06);height:calc(var(--t)*.1);border-radius:99px;background:rgba(40,54,24,.28)}
+.tube.done{border-color:var(--moss)}
+.tube.done::before{background:var(--moss)}
+.tube.done::after{content:"";position:absolute;left:50%;top:calc(var(--t)*-.3);width:50%;height:calc(var(--t)*.22);transform:translateX(-50%);border-radius:calc(var(--t)*.1) calc(var(--t)*.1) 3px 3px;background:var(--moss)}
+.tube .tile:first-child{border-bottom-left-radius:calc(var(--t)*.45);border-bottom-right-radius:calc(var(--t)*.45)}
