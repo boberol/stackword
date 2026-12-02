@@ -39,11 +39,11 @@ Output: `android/app/build/outputs/bundle/release/app-release.aab`. Raise `versi
 
 ## 5. Play Console
 1. Create the app: name **Stackword**, game, free, default language English (US).
-2. **Monetize → Products → In-app products**: create
-   - `remove_ads`: "Remove ads" (non-consumable). Suggested price: about 2.99 USD.
+2. **Monetize with Play → Products → One-time products** (older name: In-app products). Play Console keeps this page locked until a build with Billing is uploaded, so first do step 4, then go to **Test and release → Testing → Internal testing → Create new release**, upload the `.aab` and **Save** (a saved draft is enough). Then come back and create:
+   - `remove_ads`: "Remove ads". Suggested price: about 2.99 USD.
    - `hints_10`: "10 hints". Suggested price: about 0.99 USD.
    - `hints_30`: "30 hints". Suggested price: about 1.99 USD.
-   Products only become buyable once a build with Billing is uploaded to a test track.
+   The IDs must match exactly and can never be reused, even after deleting a product. Play doesn't ask whether a product is consumable: the app consumes the hint packs and keeps Remove ads. Activate each product after adding its price.
 3. **App content**: fill in privacy policy URL, ads (yes), advertising ID, app access (no login), target audience 13+, content rating and Data safety. All answers are in `store/data-safety.md`.
 4. **Store listing**: copy texts from `store/listing.json` (add Polish and Spanish translations), upload `store/art/play-icon-1024.png` (as 512×512), `store/art/feature-graphic.png` and screenshots.
 5. **License testing** (Setup → License testing): add your Google account so test purchases are free.

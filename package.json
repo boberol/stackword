@@ -6,8 +6,8 @@
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
     "sync": "npm run build:web && npx cap sync android",
-    "android:bundle": "node scripts/build-web.mjs --release && npx cap sync android && node scripts/check-release.mjs && cd android && gradlew.bat bundleRelease",
-    "android:apk": "npm run sync && cd android && gradlew.bat assembleDebug",
+    "android:bundle": "node scripts/build-web.mjs --release && npx cap sync android && node scripts/check-release.mjs && cd android && .\\gradlew.bat bundleRelease",
+    "android:apk": "npm run sync && cd android && .\\gradlew.bat assembleDebug",
     "screenshots": "node scripts/build-web.mjs && node scripts/store-screenshots.mjs",
     "check:release": "node scripts/check-release.mjs"
   },

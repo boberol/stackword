@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Stackword</string>
     <string name="title_activity_main">Stackword</string>
-    <string name="package_name">com.boberol.stackword</string>
+    <string name="package_name">com.Stackword</string>
     <string name="custom_url_scheme">com.boberol.stackword</string>
     <string name="admob_app_id">ca-app-pub-7494995885609505~6230900148</string>
 </resources>

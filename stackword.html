@@ -52,6 +52,11 @@
   color-scheme:dark;
 }
 
+/* System bars (Android edge-to-edge, iOS notch): env() where the WebView reports it, else the values Capacitor injects. */
+:root{
+  --sat:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --sab:max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
 html,body{height:100%}
 body{
   background:radial-gradient(120% 65% at 50% -5%, var(--bg-glow), var(--bg) 72%) var(--bg);
@@ -67,7 +72,7 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
   display:flex; flex-direction:column;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
-  padding-block:8px;
+  padding-top:calc(8px + var(--sat)); padding-bottom:calc(8px + var(--sab));
 }
 .app[data-view="home"]{max-width:1080px}
 .view{flex:1; min-height:0; display:flex; flex-direction:column}
@@ -123,7 +128,7 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
 .sb-freeze svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
 .sb-day.frozen .sb-dot{background:transparent; box-shadow:inset 0 0 0 2.5px var(--win)}
 /* Streak celebration */
-.celebrate{position:absolute; inset:0; z-index:11; display:grid; place-items:center; background:var(--bg); padding:24px 16px; box-sizing:border-box}
+.celebrate{position:absolute; inset:0; z-index:11; display:grid; place-items:center; background:var(--bg); padding:calc(24px + var(--sat)) 16px calc(24px + var(--sab)); box-sizing:border-box}
 .cel-card{display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; max-width:380px; text-align:center}
 .cel-flame{width:112px; height:112px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:var(--accent-ink); animation:flameIn .7s cubic-bezier(.3,1.6,.5,1) both}
 .cel-flame svg{width:64px; height:64px; fill:currentColor; animation:flicker 1.2s ease-in-out .7s 2}
@@ -351,7 +356,7 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
 
 /* Short message when a tap can't do anything */
 .toast{
-  position:absolute; left:50%; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); translate:-50% 0; z-index:8;
+  position:absolute; left:50%; bottom:calc(84px + var(--sab)); translate:-50% 0; z-index:8;
   max-width:calc(100% - 32px); box-sizing:border-box; padding:10px 16px; border-radius:var(--r-pill);
   background:var(--ink); color:var(--bg); font-size:14px; font-weight:700; text-align:center; pointer-events:none; box-shadow:0 8px 24px var(--shadow);
 }
@@ -359,10 +364,10 @@ svg.i{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
 @keyframes toast{from{transform:translateY(10px); opacity:0}to{transform:none; opacity:1}}
 
 /* ---------- Sheets ---------- */
-.sheet-wrap{position:absolute; inset:0; z-index:10; display:flex; align-items:flex-end; justify-content:center; background:var(--scrim); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.sheet-wrap{position:absolute; inset:0; z-index:10; display:flex; align-items:flex-end; justify-content:center; padding-top:var(--sat); box-sizing:border-box; background:var(--scrim); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
 .sheet{
   position:relative; width:100%; max-width:520px; box-sizing:border-box; background:var(--panel); border-radius:24px 24px 0 0;
-  padding:24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding:24px 20px calc(20px + var(--sab));
   box-shadow:0 -10px 40px var(--shadow); display:flex; flex-direction:column; gap:16px; max-height:92%; overflow-y:auto;
   animation:rise .36s cubic-bezier(.2,.8,.2,1) both;
 }

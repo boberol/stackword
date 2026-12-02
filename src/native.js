@@ -104,10 +104,12 @@
     async showRewarded() {
       if (!this.canReward()) { loadRewarded(); return false; }
       state.rewardedReady = false;
-      const rewarded = once('onRewardedVideoAdReward', 120000);
-      try { await AdMob.showRewardVideoAd(); } catch (e) { loadRewarded(); return false; }
-      const dismissed = once('onRewardedVideoAdDismissed', 120000);
-      const got = await Promise.race([rewarded, dismissed.then(() => false)]);
+      // showRewardVideoAd resolves the moment the reward is earned (the ad can still be on screen) and rejects if the
+      // player closes the ad before that. Its result is the reward signal; the reward event alone can be missed.
+      const closed = once('onRewardedVideoAdDismissed', 180000);
+      let got = false;
+      try { await AdMob.showRewardVideoAd(); got = true; } catch (e) {}
+      if (got) await closed;   // hand the hint over once the ad is closed, so the player sees it arrive
       loadRewarded(); emit();
       return got;
     },
