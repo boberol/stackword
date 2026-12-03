@@ -642,7 +642,7 @@ const LANGS = {
       fruit:'PEAR PLUM LIME KIWI APPLE MANGO LEMON GRAPE PEACH MELON FIG* DATE* OLIVE* BERRY* GUAVA**',
       animals:'CAT DOG PIG COW FOX BEAR WOLF DEER LION GOAT TIGER HORSE ZEBRA SHEEP MOUSE PANDA MOLE* SEAL* HARE* CAMEL* OTTER* LLAMA* KOALA* MOOSE* YAK** ELK** BISON**',
       birds:'OWL HEN DOVE CROW SWAN DUCK HAWK ROBIN EAGLE GOOSE EMU* JAY* GULL* STORK* CRANE* RAVEN* FINCH* HERON* WREN** LARK** TERN** IBIS** QUAIL** EGRET**',
-      weather:'FOG ICE SUN RAIN SNOW WIND HEAT STORM CLOUD DEW* HAIL* MIST* SMOG* FROST* FLOOD* GALE** GUST** SLEET**',
+      weather:'FOG ICE SUN RAIN SNOW WIND HEAT STORM CLOUD DEW* HAIL* MIST* SMOG* FROST* HAZE* GALE** GUST** SLEET**',
       body:'ARM LEG EYE EAR LIP TOE HAND FOOT KNEE NOSE NECK HEAD HAIR HEART TOOTH MOUTH HIP* JAW* CHIN* ELBOW* THUMB* ANKLE* WRIST* RIB** SHIN** SKULL**',
       space:'SUN STAR MOON MARS EARTH ALIEN COMET UFO* ORBIT* VENUS* PLUTO* ORB** NOVA**',
       colors:'RED BLUE PINK GOLD GRAY BLACK WHITE GREEN TAN* NAVY* MINT* TEAL* BEIGE* CREAM* CORAL* RUBY** JADE** AMBER** IVORY** LILAC** MAUVE**',
@@ -656,7 +656,7 @@ const LANGS = {
       fruit:'PRUNE GOJI YUZU SLOE',
       animals:'RAT BAT APE EWE RAM HOG DOE BOAR MULE PUMA LYNX MINK HIPPO RHINO SKUNK SLOTH HYENA LEMUR',
       birds:'KITE LOON ROOK KIWI SWIFT MACAW',
-      weather:'HAZE THAW SLUSH',
+      weather:'FLOOD THAW SLUSH',
       body:'GUM LAP BACK HEEL BROW CALF NAIL VEIN BONE SKIN FACE PALM LIVER SPINE CHEST BELLY TORSO',
       space:'SKY SPACE DUST VOID RING LUNAR SOLAR',
       colors:'ROSE PLUM LIME OLIVE PEACH AQUA CYAN SAGE RUST SAND TAUPE KHAKI OCHRE',
@@ -676,8 +676,8 @@ const LANGS = {
       birds:'PAW GĘŚ SOWA KURA MEWA WRONA SROKA ORZEŁ STRUŚ INDYK GOŁĄB KOS* EMU* KRUK* SOKÓŁ* SZPAK* GIL** CZYŻ** DROZD** DUDEK** ZIĘBA** KANIA**',
       weather:'MGŁA MRÓZ UPAŁ ŚNIEG WIATR BURZA TĘCZA ULEWA GRAD* ROSA* SMOG* SZRON** BRYZA**',
       body:'OKO NOS ZĄB UCHO NOGA RĘKA WŁOS DŁOŃ PALEC GŁOWA SERCE JĘZYK UDO* RAMIĘ* CZOŁO* PIĘTA* STOPA* SZYJA* BRODA* BARK** KARK** NERKA** WARGA** ŻEBRO** ŁYDKA**',
-      space:'MARS UFO DRON BALON OBŁOK TĘCZA WENUS* ZORZA* URAN* NOWA**',
-      colors:'RÓŻ BRĄZ BIEL CZERŃ ZŁOTO BEŻ* KREM* BORDO* MIEDŹ* LILA** OCHRA** KHAKI**',
+      space:'MARS UFO DRON BALON OBŁOK TĘCZA WENUS* ZORZA* URAN* NÓW*',
+      colors:'RÓŻ BRĄZ BIEL CZERŃ ZŁOTO BEŻ* ŻÓŁĆ* BORDO* MIEDŹ* LILA** OCHRA** KHAKI**',
       music:'FLET BĘBEN HARFA DZWON RÓG* TUBA* GONG* BANJO* OBÓJ** LIRA** DUDY** CYTRA** KOTŁY**',
       kitchen:'NÓŻ PIEC ZLEW ŁYŻKA MISKA KUBEK SŁOIK WOK* TACA* SITO* DZBAN* TARKA* DESKA* GAR** WAŁEK**',
       trees:'DĄB BUK KLON LIPA SOSNA PALMA CEDR* TUJA* JODŁA* OLCHA* CIS** GRAB** WIĄZ** GŁÓG** JAWOR** HEBAN** OSIKA**',
@@ -1291,6 +1291,9 @@ function renderTheme(){
   $('btnTheme').innerHTML = dark ? SUN : MOON;
   $('btnTheme').setAttribute('aria-label', dark ? t.toLight : t.toDark);
   $('swDark').setAttribute('aria-checked', String(dark));
+  // Android app: status-bar and navigation-bar icons follow the game's theme, not the phone's (DARK = light icons).
+  const bars = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars;
+  if (bars && bars.setStyle) bars.setStyle({style:dark ? 'DARK' : 'LIGHT'}).catch(() => {});
 }
 function applyTheme(){ if (store.theme) document.documentElement.dataset.theme = store.theme; renderTheme(); }
 function toggleTheme(){ store.theme = isDark() ? 'light' : 'dark'; save(); applyTheme(); sfx.lift(); }
@@ -2187,6 +2190,18 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace'){ undo(); e.preventDefault(); }
   else if (e.key === 'h' || e.key === 'H'){ hint(); }
 });
+
+// Android back button (MainActivity asks this first): close what is open, else step back one screen.
+// Returning false lets Android leave the app, which only happens on the home screen.
+window.stackwordBack = () => {
+  if (!$('celebrate').hidden){ $('celGo').click(); return true; }
+  const sheetId = openSheetId();
+  if (sheetId === 'sheet'){ $('sBack').click(); return true; }
+  if (sheetId){ closeSheet(sheetId); return true; }
+  if (view === 'game'){ $('btnGameBack').click(); return true; }
+  if (view === 'levels'){ show('home'); return true; }
+  return false;
+};
 
 let rz = 0;
 new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {

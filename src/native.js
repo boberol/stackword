@@ -140,6 +140,9 @@
         const t = await Purchases.purchaseProduct({productIdentifier: id, productType: 'inapp', isConsumable: key !== 'removeAds', quantity: 1});
         if (t && t.purchaseState && t.purchaseState !== '1') return {status: 'pending'};
         if (key === 'removeAds') { setAdFree(true); return {status: 'ok'}; }
+        // The plugin consumes the pack before resolving. If that failed, refreshOwned consumes it and delivers the
+        // hints (once), instead of granting them here and again on the next launch.
+        if (t && t.isAcknowledged === false) { await refreshOwned().catch(() => {}); return {status: 'ok'}; }
         return {status: 'ok', hints: HINTS[id]};
       } catch (e) {
         const code = String((e && (e.code || e.message)) || '');
